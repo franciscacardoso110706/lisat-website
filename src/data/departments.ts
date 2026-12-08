@@ -220,6 +220,20 @@ export const organisationDepartments = departments.filter(
  */
 const bySlug = new Map<string, Department>(departments.map((d) => [d.slug, d]))
 
+/**
+ * The people who run the project. Not a department, so it has no page of its
+ * own, but it is shown first on the teams page and has its own team page.
+ */
+export const board = {
+  slug: 'board',
+  name: 'Board',
+  abbr: 'BOARD',
+  tagline: 'Leading the project',
+} as const
+
+/** The board, then every department: the order the teams are shown in. */
+export const teams = [board, ...departments]
+
 export function getDepartment(slug: string): Department | undefined {
   return bySlug.get(slug)
 }

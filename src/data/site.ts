@@ -76,8 +76,7 @@ export function opensDark(pathname: string): boolean {
 /** Primary navigation. Order here is the order in the navbar. */
 export const mainNav: NavItem[] = [
   { label: 'Mission', href: '/mission/lisat-01' },
-  { label: 'Team', href: '/team' },
-  { label: 'Departments', href: '/departments' },
+  { label: 'About Us', href: '/departments' },
   { label: 'Updates', href: '/updates' },
   { label: 'Partners', href: '/partners' },
 ]
@@ -102,8 +101,7 @@ export const footerNav: { title: string; items: NavItem[] }[] = [
     title: 'Explore',
     items: [
       { label: 'Mission', href: '/mission/lisat-01' },
-      { label: 'Team', href: '/team' },
-      { label: 'Departments', href: '/departments' },
+      { label: 'About Us', href: '/departments' },
     ],
   },
   {

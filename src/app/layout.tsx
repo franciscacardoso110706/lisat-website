@@ -1,10 +1,5 @@
 import type { Metadata, Viewport } from 'next'
-import {
-  Anton,
-  IBM_Plex_Mono,
-  Inter,
-  Montserrat,
-} from 'next/font/google'
+import { Montserrat } from 'next/font/google'
 import { Navbar } from '@/components/layout/Navbar'
 import { Footer } from '@/components/layout/Footer'
 import { SiteChrome } from '@/components/layout/SiteChrome'
@@ -12,41 +7,14 @@ import { site } from '@/data/site'
 import './globals.css'
 
 /**
- * The LISAT brand faces.
- *
- * Montserrat is the identity face and carries everything structural —
- * headings, navigation, buttons, labels. Anton is loaded for the two or three
- * places a statement should read as a graphic; it is opt-in per element via
- * `font-poster`, never a default.
- *
- * The brand's text face is Open Sauce, which is not on Google Fonts and is not
- * licensed in this project. Rather than ship an unofficial copy, running text
- * keeps Inter — a close neighbour in width and x-height, and the face the site
- * was already set in.
+ * One typeface for the whole site: Montserrat, the LISAT identity face.
+ * The `sans`, `mono` and `poster` families in the Tailwind config all point
+ * at it, so no part of the site can drift to another face.
  */
 const display = Montserrat({
   subsets: ['latin'],
+  style: ['normal', 'italic'],
   variable: '--font-display',
-  display: 'swap',
-})
-
-const poster = Anton({
-  subsets: ['latin'],
-  weight: '400',
-  variable: '--font-poster',
-  display: 'swap',
-})
-
-const sans = Inter({
-  subsets: ['latin'],
-  variable: '--font-sans',
-  display: 'swap',
-})
-
-const mono = IBM_Plex_Mono({
-  subsets: ['latin'],
-  weight: ['400', '500', '600'],
-  variable: '--font-mono',
   display: 'swap',
 })
 
@@ -126,7 +94,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${display.variable} ${sans.variable} ${poster.variable} ${mono.variable}`}
+      className={display.variable}
     >
       <body className="min-h-screen bg-surface">
         <script

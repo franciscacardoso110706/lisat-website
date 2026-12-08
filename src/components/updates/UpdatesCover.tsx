@@ -76,7 +76,7 @@ export function UpdatesCover() {
               poster face, so it takes a larger size, no synthetic weight and
               open rather than tight tracking — all three of which would be
               wrong for the heading face used everywhere else. */}
-          <h1 className="flex flex-col items-center gap-0 text-center font-poster text-[clamp(3rem,9.4vw,8.75rem)] font-normal uppercase leading-[0.84] tracking-[0.005em] text-fg lg:flex-row lg:justify-between lg:gap-8 lg:text-left">
+          <h1 className="flex flex-col items-center gap-0 text-center font-poster text-[clamp(2.5rem,5.6vw,5rem)] font-bold uppercase leading-[0.84] tracking-[0.005em] text-fg lg:flex-row lg:justify-between lg:gap-8 lg:text-left">
             <span className="enter-fade block">Mission</span>
             {/* Room for the stack on large screens. */}
             <span aria-hidden="true" className="hidden lg:block lg:w-[17rem] xl:w-[19rem]" />

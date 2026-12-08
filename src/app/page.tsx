@@ -26,7 +26,7 @@ const figures = [
   { value: '3', label: 'Ground stations' },
 ]
 
-/** The three ways further into the site, each with a real photograph. */
+/** The two ways further into the site, each with a real photograph. */
 const routes = [
   {
     href: '/mission/lisat-01',
@@ -36,16 +36,9 @@ const routes = [
     alt: 'A render of LISAT-01 in orbit',
   },
   {
-    href: '/team',
-    title: 'Team',
-    line: `Meet the people building ${mission.name}.`,
-    image: '/images/mission/team-work-01.jpg',
-    alt: 'LISAT members working around a long table',
-  },
-  {
     href: '/departments',
-    title: 'Departments',
-    line: 'Where the mission gets built.',
+    title: 'About Us',
+    line: 'The teams where the mission gets built.',
     image: '/images/updates/cdr-05.jpg',
     alt: 'Team members at their laptops during the Critical Design Review',
   },
@@ -56,7 +49,7 @@ const routes = [
  *
  *   photographic hero
  *   → 01 the mission: one statement, the spacecraft, four figures
- *   → 02 the ways further in: mission, team, departments
+ *   → 02 the ways further in: mission, departments
  *   → 03 the latest updates
  *   → 04 the partners, as a strip of their marks
  *

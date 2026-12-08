@@ -4,8 +4,8 @@ import { footerCtas, footerNav, site, socials } from '@/data/site'
 
 /**
  * The close of every page, as drawn in Figma: the large mark, three short
- * columns and two blue buttons. Small screens add the social accounts and
- * the copyright underneath.
+ * columns and two blue buttons, then the copyright line with the team
+ * login. Small screens add the social accounts.
  *
  * The social accounts are icons only. Their names are for screen readers.
  */
@@ -30,7 +30,7 @@ export function Footer() {
               width={440}
               height={324}
               unoptimized
-              className="h-auto w-[12.75rem] md:w-full md:max-w-[27.5rem]"
+              className="h-auto w-[12.75rem] md:w-[70%] md:max-w-[18rem]"
             />
             <span className="mt-5 block text-sm text-white md:hidden">
               {site.tagline}
@@ -76,9 +76,10 @@ export function Footer() {
           </div>
         </div>
 
-        {/* Small screens only: the desktop design ends at the buttons. */}
-        <div className="mt-11 flex flex-col items-center gap-9 md:hidden">
-          <ul className="flex items-center gap-[3.3125rem]">
+        {/* The social icons are for small screens only; the copyright line and
+            the team's way in are on every screen. */}
+        <div className="mt-11 flex flex-col items-center gap-9">
+          <ul className="flex items-center gap-[3.3125rem] md:hidden">
             {socials.map((s) => {
               const icon = socialIcons[s.label]
               if (!icon) return null

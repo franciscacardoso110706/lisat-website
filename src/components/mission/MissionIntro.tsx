@@ -242,7 +242,7 @@ export function MissionIntro() {
         {/* ── The turning point ────────────────────────────────── */}
         <div className="mi-layer mi-change">
           <Container wide>
-            <p className="mi-change-text font-poster text-[clamp(3rem,13vw,11rem)] font-normal uppercase leading-[0.84] tracking-[0.005em]">
+            <p className="mi-change-text font-poster text-[clamp(2.5rem,10vw,8.5rem)] font-bold uppercase leading-[0.84] tracking-[0.005em]">
               It&rsquo;s time
               <br />
               <span className="text-brand">to change.</span>

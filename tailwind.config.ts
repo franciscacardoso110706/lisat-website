@@ -114,11 +114,12 @@ const config: Config = {
        * be read as a graphic rather than as a sentence. It is not a heading
        * font; if it appears more than once or twice per page it is wrong.
        */
+      // Every family is Montserrat; the names are kept for the classes in use.
       fontFamily: {
-        display: ['var(--font-display)', 'var(--font-sans)', 'system-ui', 'sans-serif'],
-        sans: ['var(--font-sans)', 'system-ui', 'sans-serif'],
-        poster: ['var(--font-poster)', 'var(--font-display)', 'sans-serif'],
-        mono: ['var(--font-mono)', 'ui-monospace', 'monospace'],
+        display: ['var(--font-display)', 'system-ui', 'sans-serif'],
+        sans: ['var(--font-display)', 'system-ui', 'sans-serif'],
+        poster: ['var(--font-display)', 'system-ui', 'sans-serif'],
+        mono: ['var(--font-display)', 'system-ui', 'sans-serif'],
       },
       /**
        * The type scale. Every heading on the site comes from this ladder —

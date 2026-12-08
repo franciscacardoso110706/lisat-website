@@ -11,9 +11,9 @@ const legacyRedirects: { source: string; destination: string }[] = [
   // Top level
   { source: '/blank-4', destination: '/' },
   { source: '/projects-1', destination: '/mission/lisat-01' },
-  { source: '/the-team', destination: '/team' },
-  { source: '/teammembers', destination: '/team#members' },
-  { source: '/the-team-advisors', destination: '/team#advisors' },
+  { source: '/the-team', destination: '/departments' },
+  { source: '/teammembers', destination: '/departments' },
+  { source: '/the-team-advisors', destination: '/departments/board/team' },
 
   // Departments
   { source: '/the-team-adcs', destination: '/departments/adcs' },
@@ -64,7 +64,11 @@ const nextConfig: NextConfig = {
     remotePatterns: [{ protocol: 'https', hostname: 'cdn.sanity.io' }],
   },
   async redirects() {
-    return legacyRedirects.map((r) => ({ ...r, permanent: true }))
+    return [
+      ...legacyRedirects.map((r) => ({ ...r, permanent: true })),
+      // The Team page is now part of Departments.
+      { source: '/team', destination: '/departments', permanent: false },
+    ]
   },
 }
 
