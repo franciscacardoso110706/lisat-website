@@ -5,7 +5,6 @@ import { Container, Section } from '@/components/ui/Section'
 import { SectionIndex } from '@/components/ui/Technical'
 import { Reveal } from '@/components/ui/Reveal'
 import { RevealLines } from '@/components/ui/RevealLines'
-import { ButtonLink } from '@/components/ui/Button'
 import { latestUpdates } from '@/data/updates'
 import { getPartners } from '@/lib/partner-source'
 import { partnerPriority } from '@/data/partners'
@@ -60,7 +59,6 @@ const routes = [
  *   → 02 the ways further in: mission, team, departments
  *   → 03 the latest updates
  *   → 04 the partners, as a strip of their marks
- *   → 05 joining LISAT
  *
  * Every fact comes from src/data; every photograph is LISAT's own.
  */
@@ -327,37 +325,6 @@ export default async function HomePage() {
                 </li>
               ))}
             </ul>
-          </div>
-        </Container>
-      </Section>
-
-      {/* ── 05 Join ──────────────────────────────────────────────────── */}
-      <Section tone="paper" spacing="none" className="pb-24 md:pb-32">
-        <Container wide>
-          <div className="hm-join">
-            <div className="hm-join-photo">
-              <Image
-                src="/images/updates/smallsat-04.jpg"
-                alt="LISAT members in Lisbon’s New Satellite shirts at SmallSat Europe"
-                fill
-                sizes="(min-width: 1024px) 62vw, 100vw"
-                className="object-cover object-[50%_40%]"
-              />
-            </div>
-            <div className="hm-join-text">
-              <SectionIndex index="05" label="Join LISAT" />
-              <RevealLines
-                as="h2"
-                className="ed-title hm-title-sm mt-5"
-                lines={['What will', { text: 'you build?', className: 'ed-title-blue' }]}
-              />
-              <p className="mt-4 max-w-xs text-[0.9375rem] leading-relaxed text-fg-muted">
-                Be part of the next generation of space talent in Portugal.
-              </p>
-              <ButtonLink href="/join-us" arrow className="mt-7">
-                Join LISAT
-              </ButtonLink>
-            </div>
           </div>
         </Container>
       </Section>

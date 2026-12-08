@@ -2,7 +2,6 @@ import type { Metadata } from 'next'
 import { Container, Section } from '@/components/ui/Section'
 import { RevealLines } from '@/components/ui/RevealLines'
 import { SectionIndex } from '@/components/ui/Technical'
-import { CtaBand } from '@/components/ui/CtaBand'
 import { DepartmentGrid } from '@/components/departments/DepartmentGrid'
 import { departments, routeSlug } from '@/data/departments'
 import { getTeam } from '@/lib/team-source'
@@ -56,14 +55,6 @@ export default async function DepartmentsPage() {
       </Section>
 
       <DepartmentGrid departments={departments} counts={counts} />
-
-      <CtaBand
-        eyebrow="Join us"
-        title="Find the department that fits you."
-        body="Most people arrive without space experience. What matters is that you want to own something real."
-        primary={{ label: 'See how to join', href: '/join-us' }}
-        secondary={{ label: 'Meet the team', href: '/team' }}
-      />
     </>
   )
 }

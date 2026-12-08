@@ -3047,23 +3047,12 @@
 
   /* ---- Join and next ---- */
   /* Just the invitation and the button: the details live on Join Us. */
-  .dp-join {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: flex-end;
-    justify-content: space-between;
-    gap: 1.75rem 2rem;
-    padding: 2rem 1.75rem;
-    border-radius: 2rem;
-    background: linear-gradient(150deg, rgb(var(--lisat-ice)) 0%, rgb(var(--lisat-mist)) 100%);
-  }
 
   .dp-next {
     display: flex;
     align-items: flex-end;
     justify-content: space-between;
     gap: 1.5rem;
-    margin-top: 3rem;
     padding-top: 2rem;
     border-top: 1px solid var(--rule);
   }
@@ -3097,13 +3086,6 @@
 
   .dp-next:hover .dp-next-go {
     transform: translateX(4px);
-  }
-
-  @media (min-width: 768px) {
-    .dp-join {
-      padding: 3rem;
-      border-radius: 2.5rem;
-    }
   }
 
   /* ======================================================================
@@ -3579,194 +3561,6 @@
   }
 
   /* ---- 05 Join ---- */
-  .hm-join {
-    display: grid;
-    overflow: hidden;
-    border-radius: 2rem;
-    background: linear-gradient(
-      150deg,
-      rgb(var(--lisat-ice)) 0%,
-      rgb(var(--lisat-mist)) 100%
-    );
-  }
-
-  .hm-join-photo {
-    position: relative;
-    aspect-ratio: 16 / 9;
-  }
-
-  .hm-join-text {
-    padding: 2.25rem 1.75rem 2.5rem;
-  }
-
-  @media (min-width: 1024px) {
-    .hm-join {
-      grid-template-columns: minmax(0, 62fr) minmax(0, 38fr);
-      border-radius: 2.5rem;
-    }
-
-    .hm-join-photo {
-      aspect-ratio: auto;
-      min-height: 22rem;
-    }
-
-    .hm-join-text {
-      align-self: center;
-      padding: 3rem;
-    }
-  }
-
-  /* ======================================================================
-   * THE WAY IN — "Build what comes next."
-   *
-   * A blue panel with a photograph set into it as a rounded window. The
-   * blue deepens toward the copy (bottom left), which is where the small
-   * type sits and where warm white on it clears AA; the brighter #3A76D9
-   * is kept for the side the eye reads as light.
-   * ==================================================================== */
-
-  .nx {
-    position: relative;
-    isolation: isolate;
-    overflow: hidden;
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    border-radius: 2.25rem;
-    background: linear-gradient(
-      118deg,
-      rgb(var(--lisat-blue-deep)) 0%,
-      rgb(var(--lisat-blue-deep)) 30%,
-      rgb(var(--lisat-blue)) 78%
-    );
-    color: rgb(var(--lisat-white));
-    /* The orbit geometry reads its colour from --glow. */
-    --glow: var(--lisat-white);
-    transition:
-      transform 0.6s cubic-bezier(0.16, 1, 0.3, 1),
-      box-shadow 0.6s cubic-bezier(0.16, 1, 0.3, 1);
-  }
-
-  .nx:hover {
-    transform: translateY(-4px);
-    box-shadow: 0 32px 64px -32px rgb(20 32 51 / 0.45);
-  }
-
-  .nx-copy {
-    padding: 2.75rem 1.75rem 2.25rem;
-  }
-
-  .nx-title {
-    font-size: clamp(2.75rem, 7vw, 6rem);
-    font-weight: 600;
-    line-height: 0.92;
-    letter-spacing: -0.045em;
-  }
-
-  .nx-lead {
-    font-size: clamp(1.0625rem, 1.5vw, 1.3125rem);
-    font-weight: 500;
-    line-height: 1.5;
-  }
-
-  /* The one link in the panel. Its ::after is stretched over the whole
-     panel, which is what makes the photograph clickable too. */
-  .nx-link {
-    display: inline-flex;
-    align-items: center;
-    gap: 1rem;
-    padding: 0.4375rem 0.4375rem 0.4375rem 1.5rem;
-    border-radius: 999px;
-    background-color: rgb(var(--lisat-white));
-    color: rgb(var(--lisat-blue-deep));
-    font-family: var(--font-display), system-ui, sans-serif;
-    font-size: 0.8125rem;
-    font-weight: 600;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-  }
-
-  .nx-link::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    z-index: 2;
-    border-radius: inherit;
-  }
-
-  .nx-link:focus-visible {
-    outline-color: rgb(var(--lisat-white));
-    outline-offset: 4px;
-  }
-
-  .nx-link-arrow {
-    display: grid;
-    place-items: center;
-    width: 2.5rem;
-    height: 2.5rem;
-    border-radius: 999px;
-    background-color: rgb(var(--lisat-blue-deep));
-    color: rgb(var(--lisat-white));
-    transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
-  }
-
-  .nx:hover .nx-link-arrow {
-    transform: translateX(4px);
-  }
-
-  .nx-media {
-    padding: 0 0.75rem 0.75rem;
-  }
-
-  .nx-photo {
-    position: relative;
-    overflow: hidden;
-    aspect-ratio: 16 / 10;
-    border-radius: 1.75rem;
-  }
-
-  .nx-photo img {
-    transition: transform 1.4s cubic-bezier(0.16, 1, 0.3, 1);
-  }
-
-  .nx:hover .nx-photo img {
-    transform: scale(1.05);
-  }
-
-  @media (min-width: 768px) {
-    .nx {
-      border-radius: 3rem;
-    }
-
-    .nx-copy {
-      padding: 4rem 3.5rem 3rem;
-    }
-
-    .nx-photo {
-      aspect-ratio: 21 / 9;
-      border-radius: 2.25rem;
-    }
-  }
-
-  @media (min-width: 1024px) {
-    .nx {
-      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
-      min-height: 30rem;
-    }
-
-    .nx-copy {
-      align-self: end;
-      padding: 4.5rem 2rem 4.5rem 4.5rem;
-    }
-
-    .nx-media {
-      padding: 1rem 1rem 1rem 0;
-    }
-
-    .nx-photo {
-      height: 100%;
-      aspect-ratio: auto;
-    }
-  }
 
   /* ======================================================================
    * JOIN US

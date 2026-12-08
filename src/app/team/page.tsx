@@ -6,7 +6,6 @@ import { SectionIndex } from '@/components/ui/Technical'
 import { ButtonLink } from '@/components/ui/Button'
 import { TeamCarousel } from '@/components/team/TeamCarousel'
 import { TeamPortrait } from '@/components/team/TeamPortrait'
-import { NextCta } from '@/components/join/NextCta'
 import { getTeam } from '@/lib/team-source'
 import { departmentRoute } from '@/data/departments'
 import { site } from '@/data/site'
@@ -177,9 +176,6 @@ export default async function TeamPage() {
           </div>
         </Container>
       </Section>
-
-      {/* ── The way in ──────────────────────────────────────────────── */}
-      <NextCta tone="paper" join="soft" />
     </>
   )
 }

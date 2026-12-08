@@ -1,12 +1,10 @@
 import type { Metadata } from 'next'
-import { CtaBand } from '@/components/ui/CtaBand'
 import { MissionSpacecraft } from '@/components/mission/MissionSpacecraft'
 import { MissionIntro } from '@/components/mission/MissionIntro'
 import { MissionOverview } from '@/components/mission/MissionOverview'
 import { MissionJourney } from '@/components/mission/MissionJourney'
 import { MissionCompetition } from '@/components/mission/MissionCompetition'
 import { mission } from '@/data/mission'
-import { contact } from '@/data/site'
 
 export const metadata: Metadata = {
   // Short in the tab; the headline stays on the share card below.
@@ -56,18 +54,6 @@ export default function MissionPage() {
       <MissionSpacecraft />
       <MissionJourney />
       <MissionCompetition />
-
-      <CtaBand
-        eyebrow="Get involved"
-        title="Help us put student-built technology into orbit."
-        body={`${mission.name} is built by students and funded by partners who believe an academic team can fly a real mission. There is room for more of both.`}
-        primary={{
-          label: 'Partner with LISAT',
-          href: contact.partnershipsMailto,
-          external: true,
-        }}
-        secondary={{ label: 'Join the team', href: '/join-us' }}
-      />
     </>
   )
 }

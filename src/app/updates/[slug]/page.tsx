@@ -4,7 +4,6 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { ArrowLeft } from 'lucide-react'
 import { Container, Section } from '@/components/ui/Section'
-import { CtaBand } from '@/components/ui/CtaBand'
 import { UpdateCard } from '@/components/updates/UpdateCard'
 import { ArticleGallery } from '@/components/updates/ArticleGallery'
 import { ArticleShare } from '@/components/updates/ArticleShare'
@@ -168,14 +167,6 @@ export default async function UpdatePage({
           </Container>
         </Section>
       ) : null}
-
-      <CtaBand
-        eyebrow="LISAT"
-        title="We are building Lisbon's next satellite."
-        body="Follow the mission, join the team, or back the project as a partner."
-        primary={{ label: 'About LISAT-01', href: '/mission/lisat-01' }}
-        secondary={{ label: 'Join us', href: '/join-us' }}
-      />
     </div>
   )
 }

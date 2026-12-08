@@ -8,7 +8,6 @@ import { SectionIndex } from '@/components/ui/Technical'
 import { Reveal } from '@/components/ui/Reveal'
 import { RevealLines } from '@/components/ui/RevealLines'
 import { Counter } from '@/components/ui/Counter'
-import { ButtonLink } from '@/components/ui/Button'
 import { DepartmentVideo } from '@/components/departments/DepartmentVideo'
 import { departments, getDepartment } from '@/data/departments'
 import { membersOfDepartment } from '@/lib/team-source'
@@ -102,7 +101,7 @@ const segmentLabel: Record<Department['segment'], string> = {
  *   team       everyone in it, photographs from the Studio
  *   system     its part of LISAT-01: a render, the verified role, and its
  *              responsibilities as a bento
- *   join       the way in, and the next department
+ *   next       the next department
  *
  * Every figure is counted from the data and every line about the spacecraft
  * comes from src/data; nothing here is a specification of its own.
@@ -364,23 +363,9 @@ export default async function DepartmentPage({
         </Container>
       </Section>
 
-      {/* ── Join, and the next department ────────────────────────────── */}
+      {/* ── The next department ─────────────────────────────────────── */}
       <Section tone="paper" spacing="none" className="pb-24 md:pb-32">
         <Container wide>
-          <div className="dp-join">
-            <div>
-              <p className="eyebrow text-accent">Join {dept.abbr}</p>
-              <RevealLines
-                as="h2"
-                className="ed-title dp-h2 mt-5"
-                lines={['Want to work', { text: `on ${dept.abbr}?`, className: 'ed-title-blue' }]}
-              />
-            </div>
-            <ButtonLink href="/join-us" arrow>
-              How to join
-            </ButtonLink>
-          </div>
-
           <Link href={`/departments/${next.slug}`} className="dp-next group">
             <span>
               <span className="eyebrow text-fg-faint">Next department</span>
