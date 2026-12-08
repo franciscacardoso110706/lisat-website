@@ -19,7 +19,9 @@ import type { Department } from '@/lib/types'
  *
  * **Hover explores, click reveals.** Moving over the card lifts it, brightens
  * the ambient light and lets it turn towards the cursor — but never flips it,
- * so crossing the grid stays calm. The flip is a deliberate click.
+ * so crossing the grid stays calm. The flip is a deliberate click, and a
+ * second click anywhere on the turned face brings back the department's name.
+ * While the pointer is over a card it is lit in the blue of the logo.
  *
  * ## The light, in five layers
  *
@@ -80,7 +82,7 @@ export function DepartmentFlipCard({
 
   return (
     <li
-      className="relative [perspective:1600px]"
+      className="group/card relative [perspective:1600px]"
       onPointerEnter={(e) => {
         tilt.handlers.onPointerEnter(e)
         if (tilt.enabled) setHovered(true)
@@ -138,6 +140,7 @@ export function DepartmentFlipCard({
             animate={reduced ? { opacity: flipped ? 0 : 1 } : undefined}
             transition={{ duration: 0.28 }}
           >
+            <HoverLight />
             <Illumination tilt={tilt} active={active} rimAngle={rimAngle} />
 
             <DepartmentGlyph
@@ -189,24 +192,30 @@ export function DepartmentFlipCard({
           <motion.div
             id={backId}
             {...(flipped ? {} : { inert: true })}
+            // A click anywhere turns it back. The link and the Back button
+            // keep their own behaviour; keyboards use the button.
+            onClick={(e) => {
+              if (!(e.target as Element).closest('a, button')) flip()
+            }}
             className={clsx(
               faceBase,
-              'border-accent/25 bg-surface-raised',
+              'cursor-pointer border-accent/25 bg-surface-raised',
               !reduced && '[transform:rotateY(180deg)_translateZ(10px)]',
             )}
             animate={reduced ? { opacity: flipped ? 1 : 0 } : undefined}
             transition={{ duration: 0.28 }}
           >
+            <HoverLight />
             <Illumination tilt={tilt} active={active} rimAngle={rimAngle} strong />
 
             <div className="relative flex-1">
-              <p className="eyebrow tabular text-accent/80">
+              <p className="eyebrow tabular text-white/80">
                 {String(index + 1).padStart(2, '0')}
               </p>
-              <h3 className="mt-5 text-2xl font-medium leading-snug tracking-snug text-chalk">
+              <h3 className="mt-5 text-2xl font-medium leading-snug tracking-snug text-white">
                 {dept.name}
               </h3>
-              <p className="mt-5 text-[0.9375rem] leading-relaxed text-chalk-muted">
+              <p className="mt-5 text-[0.9375rem] leading-relaxed text-white">
                 {dept.roleOnLisat01}
               </p>
             </div>
@@ -216,7 +225,7 @@ export function DepartmentFlipCard({
                 {dept.disciplines.slice(0, 3).map((d) => (
                   <li
                     key={d}
-                    className="eyebrow rounded-control border border-chalk/15 px-3.5 py-2 text-chalk-faint"
+                    className="eyebrow rounded-control border border-white/40 px-3.5 py-2 text-white"
                   >
                     {d}
                   </li>
@@ -226,7 +235,7 @@ export function DepartmentFlipCard({
               <div className="mt-7 flex flex-wrap items-center gap-x-5 gap-y-3">
                 <Link
                   href={`/departments/${dept.slug}`}
-                  className="group inline-flex items-center gap-2 rounded-control bg-accent-solid px-5 py-2.5 text-sm font-medium text-accent-fg transition-transform duration-300 hover:-translate-y-0.5"
+                  className="group inline-flex items-center gap-2 rounded-control bg-[#2e61d3] px-5 py-2.5 text-sm font-medium text-white shadow-[0_0_24px_rgb(46_97_211/0.7)] transition-transform duration-300 hover:-translate-y-0.5"
                 >
                   Explore department
                   <ArrowRight
@@ -237,7 +246,7 @@ export function DepartmentFlipCard({
                 <button
                   type="button"
                   onClick={flip}
-                  className="eyebrow inline-flex items-center gap-2 text-chalk-faint transition-colors hover:text-chalk"
+                  className="eyebrow inline-flex items-center gap-2 text-white/80 transition-colors hover:text-white"
                 >
                   <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
                   Back
@@ -248,6 +257,19 @@ export function DepartmentFlipCard({
         </motion.div>
       </motion.div>
     </li>
+  )
+}
+
+/**
+ * The light in the logo blue, only while the pointer is over the card: it
+ * falls from above, fades into the navy and rims the edge.
+ */
+function HoverLight() {
+  return (
+    <span
+      aria-hidden="true"
+      className="pointer-events-none absolute inset-0 rounded-panel bg-[radial-gradient(130%_85%_at_50%_0%,rgb(46_97_211/0.85),rgb(46_97_211/0.28)_50%,transparent_80%)] opacity-0 shadow-[inset_0_0_45px_rgb(46_97_211/0.45)] transition-opacity duration-500 group-hover/card:opacity-100"
+    />
   )
 }
 
