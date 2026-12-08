@@ -111,17 +111,21 @@ export const footerNav: { title: string; items: NavItem[] }[] = [
     items: [
       { label: 'Updates', href: '/updates' },
       { label: 'Partners', href: '/partners' },
-      { label: 'Join Us', href: '/join-us' },
     ],
   },
   {
     title: 'Contact',
     items: [
       { label: 'Get in touch', href: '/contact' },
-      { label: 'Partner with LISAT', href: '/partners#partner-with-us' },
       { label: 'Press', href: '/contact#press' },
     ],
   },
+]
+
+/** The two filled buttons under the footer columns. */
+export const footerCtas: NavItem[] = [
+  { label: 'Join us', href: '/join-us' },
+  { label: 'Partner with LISAT', href: '/partners#partner-with-us' },
 ]
 
 /** Press coverage. Only entries we can link to a published article. */

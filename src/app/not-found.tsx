@@ -4,7 +4,7 @@ import { OrbitBackdrop } from '@/components/ui/OrbitBackdrop'
 
 export default function NotFound() {
   return (
-    <section className="relative flex min-h-[80svh] items-center tone-void overflow-hidden pt-[var(--nav-height)]">
+    <section className="relative flex min-h-[80svh] items-center tone-void overflow-hidden pt-[var(--header-height)]">
       <OrbitBackdrop
         className="-right-40 -top-20 hidden h-[640px] w-[640px] lg:block"
         opacity={0.35}

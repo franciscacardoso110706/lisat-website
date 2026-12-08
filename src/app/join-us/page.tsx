@@ -93,7 +93,7 @@ export default function JoinUsPage() {
   return (
     <>
       {/* ── Hero ─────────────────────────────────────────────────────── */}
-      <Section tone="paper" spacing="none" className="pb-16 pt-[calc(var(--nav-height)+3rem)] md:pb-24 md:pt-[calc(var(--nav-height)+4.5rem)]">
+      <Section tone="paper" spacing="none" className="pb-16 pt-[calc(var(--header-height)+1rem)] md:pb-24 md:pt-[calc(var(--header-height)+2.5rem)]">
         <Container wide>
           <div className="flex flex-wrap items-center justify-between gap-4">
             <p className="eyebrow flex items-center gap-3 text-accent">

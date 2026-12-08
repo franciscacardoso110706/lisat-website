@@ -20,7 +20,7 @@ export function MissionHero() {
   const ribbon = specs.filter((s) => !s.provisional).slice(0, 5)
 
   return (
-    <section className="tone-void relative overflow-hidden rounded-b-feature pt-[var(--nav-height)]">
+    <section className="tone-void relative overflow-hidden rounded-b-feature pt-[var(--header-height)]">
       <div
         className="grid-overlay pointer-events-none absolute inset-0"
         aria-hidden="true"

@@ -49,7 +49,7 @@ export function UpdatesCover() {
   return (
     <section
       {...tilt.handlers}
-      className="tone-void relative isolate flex min-h-[64svh] flex-col justify-center overflow-hidden pb-16 pt-[var(--nav-height)] md:pb-20"
+      className="tone-void relative isolate flex min-h-[64svh] flex-col justify-center overflow-hidden pb-16 pt-[calc(var(--header-height)+1.5rem)] md:pb-20"
     >
       {/* A LISAT presentation, blurred into atmosphere behind the cover, as
           on the Partners hero. The extra bottom padding is the room the next

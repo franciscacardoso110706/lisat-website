@@ -74,7 +74,7 @@ export default async function TeamPage() {
       <Section
         tone="paper"
         spacing="none"
-        className="pt-[7rem] pb-16 md:pb-24 md:pt-[8.5rem]"
+        className="pt-[calc(var(--header-height)+1rem)] pb-16 md:pb-24 md:pt-[calc(var(--header-height)+2rem)]"
       >
         <Container wide>
           <div className="mx-auto max-w-3xl text-center">

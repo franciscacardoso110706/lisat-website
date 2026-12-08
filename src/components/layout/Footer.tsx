@@ -1,71 +1,87 @@
 import Image from 'next/image'
 import Link from 'next/link'
-import { Instagram, Linkedin } from 'lucide-react'
-import { footerNav, site, socials } from '@/data/site'
+import { footerCtas, footerNav, site, socials } from '@/data/site'
 
 /**
- * The close of every page.
- *
- * Quiet on purpose, after pages that are not: the mark and the name on the
- * left, three short columns of links on the right, one long hairline, and the
- * two social accounts centred above the copyright. No descriptions, no
- * address block, no decoration; Contact carries all of that.
+ * The close of every page, as drawn in Figma: the large mark, three short
+ * columns and two blue buttons. Small screens add the social accounts and
+ * the copyright underneath.
  *
  * The social accounts are icons only. Their names are for screen readers.
  */
 
-const socialIcons: Record<string, typeof Instagram> = {
-  Instagram,
-  LinkedIn: Linkedin,
+const socialIcons: Record<string, string> = {
+  Instagram: '/images/layout/instagram.svg',
+  LinkedIn: '/images/layout/linkedin.svg',
 }
 
 export function Footer() {
   const year = new Date().getFullYear()
 
   return (
-    <footer className="ft tone-void">
-      <div className="mx-auto max-w-content gutter">
-        <div className="grid gap-12 md:grid-cols-12 md:gap-8">
-          {/* Identity */}
-          <div className="md:col-span-5">
-            <Link href="/" className="inline-flex flex-col items-start gap-4">
-              <Image
-                src="/images/brand/lisat-logo.png"
-                alt={site.name}
-                width={350}
-                height={339}
-                className="h-11 w-auto"
-              />
-              <span className="nav-label text-fg-muted">{site.tagline}</span>
-            </Link>
-          </div>
+    <footer className="ft tone-void font-display">
+      <div className="mx-auto max-w-[108rem] px-7 sm:px-10 md:px-[6.25%]">
+        <div className="mx-auto grid max-w-md gap-12 md:max-w-none md:grid-cols-[minmax(0,44fr)_minmax(0,84fr)] md:items-end md:gap-[8%]">
+          {/* Identity. The tagline belongs to the small-screen design only. */}
+          <Link href="/" className="block px-3 md:px-0">
+            <Image
+              src="/images/layout/lisat-logo.svg"
+              alt={site.name}
+              width={440}
+              height={324}
+              unoptimized
+              className="h-auto w-[12.75rem] md:w-full md:max-w-[27.5rem]"
+            />
+            <span className="mt-5 block text-sm text-white md:hidden">
+              {site.tagline}
+            </span>
+          </Link>
 
-          {/* Navigation */}
-          <div className="grid grid-cols-2 gap-x-8 gap-y-10 sm:grid-cols-3 md:col-span-6 md:col-start-7">
-            {footerNav.map((group) => (
-              <nav key={group.title} aria-label={group.title}>
-                <h2 className="eyebrow text-accent">{group.title}</h2>
-                <ul className="mt-5 space-y-3">
-                  {group.items.map((item) => (
-                    <li key={item.href + item.label}>
-                      <Link href={item.href} className="ft-link">
-                        {item.label}
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              </nav>
-            ))}
+          <div>
+            <div className="grid grid-cols-3 gap-x-4 px-3 md:px-0">
+              {footerNav.map((group) => (
+                <nav key={group.title} aria-label={group.title}>
+                  <h2 className="ft-title">{group.title}</h2>
+                  <ul className="mt-3 space-y-3 md:mt-5">
+                    {group.items.map((item) => (
+                      <li key={item.href}>
+                        <Link href={item.href} className="ft-link">
+                          {item.label}
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </nav>
+              ))}
+            </div>
+
+            <ul className="mt-12 grid grid-cols-2 gap-5 md:gap-[11%]">
+              {footerCtas.map((cta, i) => (
+                <li key={cta.href}>
+                  {/* "LISAT" is the one bold word in the second button. */}
+                  <Link
+                    href={cta.href}
+                    className={i === 0 ? 'ft-button font-bold' : 'ft-button'}
+                  >
+                    <span>
+                      {cta.label.replace(` ${site.name}`, '')}
+                      {cta.label.endsWith(site.name) ? (
+                        <strong> {site.name}</strong>
+                      ) : null}
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
           </div>
         </div>
 
-        <div className="ft-rule" aria-hidden="true" />
-
-        <div className="flex flex-col items-center gap-6">
-          <ul className="flex items-center gap-3">
+        {/* Small screens only: the desktop design ends at the buttons. */}
+        <div className="mt-11 flex flex-col items-center gap-9 md:hidden">
+          <ul className="flex items-center gap-[3.3125rem]">
             {socials.map((s) => {
-              const Icon = socialIcons[s.label]
-              if (!Icon) return null
+              const icon = socialIcons[s.label]
+              if (!icon) return null
               return (
                 <li key={s.href}>
                   <a
@@ -75,15 +91,17 @@ export function Footer() {
                     className="ft-social"
                     aria-label={`${site.name} on ${s.label} (opens in a new tab)`}
                   >
-                    <Icon className="h-[1.0625rem] w-[1.0625rem]" strokeWidth={1.6} aria-hidden="true" />
+                    <Image src={icon} alt="" width={40} height={40} unoptimized />
                   </a>
                 </li>
               )
             })}
           </ul>
 
-          <p className="text-center font-mono text-[0.6875rem] tracking-[0.04em] text-fg-faint">
-            © {year} {site.name}. All rights reserved.
+          <p className="flex flex-wrap justify-center gap-x-5 gap-y-1 text-center text-xs text-white/60">
+            <span>
+              © {year} {site.name}. All rights reserved.
+            </span>
             {/*
               The way in for the team, kept deliberately quiet: this is a
               public site and a prominent "Log in" would read as something a
@@ -91,11 +109,8 @@ export function Footer() {
               asks who you are and shows nothing to an account outside the
               project.
             */}
-            <span className="mx-2 opacity-50" aria-hidden="true">
-              ·
-            </span>
-            <Link href="/studio" className="transition-colors hover:text-fg">
-              Team login
+            <Link href="/studio" className="transition-colors hover:text-white">
+              Team Login
             </Link>
           </p>
         </div>

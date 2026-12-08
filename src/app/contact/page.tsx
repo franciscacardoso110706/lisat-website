@@ -41,7 +41,7 @@ export default function ContactPage() {
   return (
     <>
       {/* Hero */}
-      <section className="relative tone-cloud overflow-hidden rounded-b-feature pt-[var(--nav-height)]">
+      <section className="relative tone-cloud overflow-hidden rounded-b-feature pt-[var(--header-height)]">
         <OrbitBackdrop
           className="-right-40 -top-32 hidden h-[640px] w-[640px] lg:block"
           opacity={0.4}

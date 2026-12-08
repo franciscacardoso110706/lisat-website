@@ -39,7 +39,7 @@ export default async function DepartmentsPage() {
   return (
     <>
       {/* Introduction — kept to a heading and one sentence. */}
-      <Section tone="paper" spacing="none" className="pt-[var(--nav-height)]">
+      <Section tone="paper" spacing="none" className="pt-[var(--header-height)]">
         <Container wide className="py-20 md:py-28">
           <SectionIndex index="01" label="Departments" />
           <RevealLines

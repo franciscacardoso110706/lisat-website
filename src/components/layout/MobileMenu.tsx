@@ -46,7 +46,7 @@ export function MobileMenu({
         <motion.div
           id="mobile-menu"
           key="mobile-menu"
-          className="fixed inset-0 z-40 flex flex-col bg-surface pt-[var(--nav-height)] lg:hidden"
+          className="fixed inset-0 z-40 flex flex-col bg-surface pt-[var(--nav-height)] md:hidden"
           initial={reduced ? undefined : { opacity: 0 }}
           animate={reduced ? undefined : { opacity: 1 }}
           exit={reduced ? undefined : { opacity: 0 }}

@@ -80,7 +80,7 @@ export default async function UpdatePage({
       />
 
       <article className="ar">
-        <Section tone="paper" spacing="none" className="pt-[calc(var(--nav-height)+2.5rem)]">
+        <Section tone="paper" spacing="none" className="pt-[calc(var(--header-height)+2.5rem)]">
           <Container>
             <Link href="/updates" className="ar-back">
               <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />

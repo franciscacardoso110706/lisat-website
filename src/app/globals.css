@@ -39,6 +39,9 @@
     /* Rhythm */
     --gutter: 1.25rem;
     --nav-height: 4.5rem;
+    /* The header at the top of a page, before it shrinks to --nav-height.
+       Page openings clear this one; sticky offsets use the smaller one. */
+    --header-height: 7.5rem;
   }
 
   @media (min-width: 768px) {
@@ -170,6 +173,12 @@
 
   .tone-hull {
     --surface: var(--lisat-navy);
+  }
+
+  @media (min-width: 768px) {
+    :root {
+      --header-height: clamp(8.5rem, 11.2vw, 12.125rem);
+    }
   }
 
   html {
@@ -2212,71 +2221,89 @@
   /* ======================================================================
    * FOOTER
    *
-   * Compact and still. The upper corners are rounded and the footer rises
-   * a little over the end of the page, so the section above shows in the
-   * corners instead of meeting a hard line.
+   * From the Figma design: a #0C121E panel with the large mark, three
+   * short columns and two blue buttons. On small screens it stacks, with
+   * rounded upper corners rising over the end of the page; from 768px it
+   * is a straight full-width band, the mark to the left of the links.
    * ==================================================================== */
 
   .ft {
     position: relative;
     margin-top: -2rem;
-    padding-top: 4.5rem;
-    padding-bottom: 2.5rem;
-    border-top-left-radius: 2.25rem;
-    border-top-right-radius: 2.25rem;
+    padding: 2.875rem 0 2.5rem;
+    border-radius: 2.0625rem 2.0625rem 0 0;
+  }
+
+  .ft.tone-void {
+    --surface: 12 18 30; /* #0C121E */
+  }
+
+  .ft-title {
+    display: inline-block;
+    padding-bottom: 0.25rem;
+    border-bottom: 1px solid #2e61d3;
+    color: #2e61d3;
+    font-size: 0.75rem;
+    font-weight: 400;
+    letter-spacing: normal;
+    text-transform: uppercase;
   }
 
   .ft-link {
     display: inline-block;
-    font-size: 0.9375rem;
-    color: rgb(var(--lisat-white) / 0.92);
-    transition:
-      color 0.3s ease,
-      transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    font-size: 0.75rem;
+    color: #fff;
+    transition: color 0.3s ease;
   }
 
   .ft-link:hover {
     color: rgb(var(--lisat-blue-soft));
-    transform: translateX(3px);
   }
 
-  .ft-rule {
-    height: 1px;
-    margin: 3.5rem 0 2.75rem;
-    background-color: rgb(var(--lisat-blue-soft) / 0.16);
+  .ft-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 2.25rem;
+    padding: 0.5rem;
+    border-radius: 0.46875rem;
+    background-color: #2e61d3;
+    color: #fff;
+    font-size: 0.75rem;
+    text-align: center;
+    text-transform: uppercase;
+    transition: background-color 0.3s ease;
+  }
+
+  .ft-button:hover {
+    background-color: #2551b5;
   }
 
   .ft-social {
-    display: grid;
-    place-items: center;
-    width: 2.75rem;
-    height: 2.75rem;
-    border: 1px solid rgb(var(--lisat-frost) / 0.3);
-    border-radius: 999px;
-    color: rgb(var(--lisat-white) / 0.9);
-    transition:
-      border-color 0.3s ease,
-      color 0.3s ease,
-      transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    display: block;
+    transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
   }
 
   .ft-social:hover {
-    border-color: rgb(var(--lisat-blue));
-    color: rgb(var(--lisat-blue));
     transform: translateY(-2px);
   }
 
   @media (min-width: 768px) {
     .ft {
-      margin-top: -3rem;
-      padding-top: 5.5rem;
-      padding-bottom: 3rem;
-      border-top-left-radius: 3rem;
-      border-top-right-radius: 3rem;
+      margin-top: 0;
+      padding: 5.25rem 0 4.5rem;
+      border-radius: 0;
     }
 
-    .ft-rule {
-      margin: 5rem 0 3rem;
+    .ft-title,
+    .ft-link {
+      font-size: clamp(0.9375rem, 1.16vw, 1.25rem);
+    }
+
+    .ft-button {
+      min-height: clamp(3.25rem, 4.45vw, 4.8125rem);
+      border-radius: 0.8125rem;
+      font-size: clamp(0.9375rem, 1.16vw, 1.25rem);
     }
   }
 
@@ -2302,7 +2329,7 @@
     min-height: 88svh;
     overflow: hidden;
     /* Extra room at the bottom: the next section curves up into it. */
-    padding-block: calc(var(--nav-height) + 1.5rem) 7rem;
+    padding-block: calc(var(--header-height) + 1.5rem) 7rem;
   }
 
   .dp-hero > div {
@@ -2451,7 +2478,7 @@
 
   @media (min-width: 768px) {
     .dp-hero {
-      padding-block: calc(var(--nav-height) + 2rem) 8.5rem;
+      padding-block: calc(var(--header-height) + 2rem) 8.5rem;
     }
   }
 
@@ -3097,7 +3124,7 @@
     min-height: 72svh;
     overflow: hidden;
     /* Extra room at the bottom: the next section curves up into it. */
-    padding-block: calc(var(--nav-height) + 3rem) 7rem;
+    padding-block: calc(var(--header-height) + 3rem) 7rem;
   }
 
   .hm-hero-photo {
@@ -3189,7 +3216,7 @@
 
   @media (min-width: 768px) {
     .hm-hero {
-      padding-block: calc(var(--nav-height) + 4rem) 8.5rem;
+      padding-block: calc(var(--header-height) + 4rem) 8.5rem;
     }
 
     .hm-hero-tag {
@@ -3994,7 +4021,7 @@
     isolation: isolate;
     overflow: hidden;
     /* Extra room at the bottom: the deck's section curves up over it. */
-    padding-block: calc(var(--nav-height) + 3rem) 6rem;
+    padding-block: calc(var(--header-height) + 3rem) 6rem;
   }
 
   /* A photograph blurred into atmosphere behind a statement. Shared by the
@@ -4034,7 +4061,7 @@
 
   @media (min-width: 768px) {
     .pt-hero {
-      padding-block: calc(var(--nav-height) + 4.5rem) 7.5rem;
+      padding-block: calc(var(--header-height) + 4.5rem) 7.5rem;
     }
   }
 
