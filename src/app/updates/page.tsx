@@ -3,8 +3,8 @@ import { Container, Section } from '@/components/ui/Section'
 import { CtaBand } from '@/components/ui/CtaBand'
 import { UpdatesCover } from '@/components/updates/UpdatesCover'
 import { LatestUpdates } from '@/components/updates/LatestUpdates'
-import { UpdatesJournal } from '@/components/updates/UpdatesJournal'
-import { activeCategories, updates } from '@/data/updates'
+import { UpdatesByCategory } from '@/components/updates/UpdatesByCategory'
+import { activeCategories, categoryLabel, updates } from '@/data/updates'
 import { socials } from '@/data/site'
 
 export const metadata: Metadata = {
@@ -17,6 +17,19 @@ export const metadata: Metadata = {
 const instagram = socials.find((s) => s.label === 'Instagram')
 
 const latest = updates.slice(0, 4)
+const coverSource = updates.slice(0, 6)
+/**
+ * The faces of the cube on the cover: the six newest stories, taken
+ * from the data, so editing the news changes the cube with it.
+ */
+const coverFaces = coverSource.map((u) => ({
+  slug: u.slug,
+  title: u.title,
+  label: categoryLabel(u.category),
+  src: u.cover.src,
+  alt: u.cover.alt,
+  position: u.cover.position,
+}))
 /**
  * The archive picks up where the spread above leaves off, so no post appears
  * twice on the page.
@@ -35,13 +48,20 @@ export default function UpdatesPage() {
   return (
     // .upd sets the journal's labels and headlines in the header face.
     <div className="upd">
-      <UpdatesCover />
+      <UpdatesCover faces={coverFaces} />
 
       <LatestUpdates updates={latest} />
 
-      <Section tone="cloud" spacing="none" className="pb-28 md:pb-36 pt-20 md:pt-24">
+      <Section tone="cloud" spacing="none" className="pb-4 pt-20 md:pb-6 md:pt-24">
         <Container wide className="relative">
-          <UpdatesJournal updates={archive} categories={activeCategories} />
+          <h2 className="text-display-md">
+            More from
+            <br />
+            the mission.
+          </h2>
+          <div className="mt-12 md:mt-16">
+            <UpdatesByCategory updates={archive} categories={activeCategories} />
+          </div>
         </Container>
       </Section>
 
@@ -55,6 +75,8 @@ export default function UpdatesPage() {
         }
         secondary={{ label: 'About LISAT-01', href: '/mission/lisat-01' }}
         tone="void"
+        lit
+        tight
       />
     </div>
   )

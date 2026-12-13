@@ -21,6 +21,8 @@ export function CtaBand({
   primary,
   secondary,
   tone = 'void',
+  lit = false,
+  tight = false,
 }: {
   eyebrow?: string
   title: ReactNode
@@ -28,6 +30,10 @@ export function CtaBand({
   primary: Action
   secondary?: Action
   tone?: 'void' | 'hull' | 'space'
+  /** The blue light of the department cards, over the whole panel. */
+  lit?: boolean
+  /** Sits close to the section above instead of leaving a wide gap. */
+  tight?: boolean
 }) {
   const toneClass = {
     void: 'tone-void',
@@ -36,7 +42,12 @@ export function CtaBand({
   } as const
 
   return (
-    <Section tone="paper" spacing="default" clip={false}>
+    <Section
+      tone="paper"
+      spacing={tight ? 'none' : 'default'}
+      className={tight ? 'pb-16 pt-8 md:pb-24 md:pt-10' : undefined}
+      clip={false}
+    >
       <Container wide>
         {/* A panel that sits on the page rather than a band cutting across
             it — the dark tone is contained by the radius. */}
@@ -55,6 +66,13 @@ export function CtaBand({
             aria-hidden="true"
             className="pointer-events-none absolute -right-24 -top-24 h-96 w-96 rounded-control bg-[radial-gradient(closest-side,rgb(var(--glow)/0.22),transparent)] blur-2xl"
           />
+
+          {lit ? (
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 bg-[radial-gradient(130%_85%_at_50%_0%,rgb(46_97_211/0.75),rgb(46_97_211/0.25)_50%,transparent_80%)] shadow-[inset_0_0_60px_rgb(46_97_211/0.4)]"
+            />
+          ) : null}
 
           <div className="relative max-w-3xl">
           {eyebrow ? <p className="eyebrow text-accent">{eyebrow}</p> : null}

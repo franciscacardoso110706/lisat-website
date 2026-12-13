@@ -1,4 +1,4 @@
-import Image from 'next/image'
+import { LeaningPhoto } from '@/components/ui/LeaningPhoto'
 import Link from 'next/link'
 import { ArrowUpRight } from 'lucide-react'
 import { Container, Section } from '@/components/ui/Section'
@@ -34,31 +34,18 @@ export function LatestUpdates({ updates }: { updates: Update[] }) {
           {updates.map((update, i) => (
             <Reveal as="li" key={update.slug} delay={Math.min(i, 3) * 0.07}>
               <Link href={`/updates/${update.slug}`} className="group block">
-                {/* Tall editorial frame. The photograph is the clickable
-                    object; everything below it is just the caption. */}
-                <div className="relative aspect-[4/5] overflow-hidden rounded-card bg-mist">
-                  <Image
-                    src={update.cover.src}
-                    alt={update.cover.alt}
-                    fill
-                    loading={i < 2 ? undefined : 'lazy'}
-                    priority={i < 2}
-                    sizes="(min-width: 1280px) 22vw, (min-width: 640px) 45vw, 90vw"
-                    className="object-cover transition-transform duration-[900ms] ease-out group-hover:scale-[1.025]"
-                    style={
-                      update.cover.position
-                        ? { objectPosition: update.cover.position }
-                        : undefined
-                    }
-                  />
-                  {/* A breath of blue as the cursor lands, not a tint. */}
-                  <span
-                    aria-hidden="true"
-                    className="pointer-events-none absolute inset-0 bg-[radial-gradient(120%_90%_at_50%_100%,rgb(var(--glow)/0.22),transparent_65%)] opacity-0 transition-opacity duration-500 group-hover:opacity-100"
-                  />
-                </div>
+                {/* The leaning portrait frame of the team pages. The photograph is
+                    the clickable object; everything below it is the caption. */}
+                <LeaningPhoto
+                  src={update.cover.src}
+                  alt={update.cover.alt}
+                  position={update.cover.position}
+                  loading={i < 2 ? undefined : 'lazy'}
+                  priority={i < 2}
+                  sizes="(min-width: 1280px) 22vw, (min-width: 640px) 45vw, 90vw"
+                />
 
-                <h3 className="news-title mt-6 text-[1.0625rem] font-medium leading-snug tracking-snug text-fg transition-colors duration-300 group-hover:text-accent md:text-lg">
+                <h3 className="news-title mt-5 text-[1.0625rem] font-medium leading-snug tracking-snug text-fg transition-colors duration-300 group-hover:text-accent md:text-lg">
                   {update.title}
                 </h3>
 

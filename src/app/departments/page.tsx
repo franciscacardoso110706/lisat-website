@@ -39,7 +39,7 @@ export default async function DepartmentsPage() {
         <div className="mx-auto grid max-w-content gap-8 pb-24 pt-8 gutter min-[930px]:grid-cols-[minmax(0,2fr)_minmax(0,5fr)] md:pb-32">
           <div>
             <div className="flex flex-col gap-5 min-[930px]:sticky min-[930px]:top-[calc(var(--nav-height)+2rem)] min-[930px]:flex-row-reverse min-[930px]:justify-end">
-              <h1 className="font-display text-5xl font-bold uppercase leading-[0.95] text-[#2e61d3] min-[930px]:text-[clamp(3.5rem,7vw,6.5rem)] min-[930px]:whitespace-nowrap min-[930px]:[writing-mode:vertical-rl]">
+              <h1 className="font-display text-5xl font-bold uppercase leading-[0.95] text-[#2e61d3] min-[930px]:text-[clamp(2.25rem,min(7vw,calc((100svh_-_var(--header-height)_-_3rem)/6.4)),6.5rem)] min-[930px]:whitespace-nowrap min-[930px]:[writing-mode:vertical-rl]">
                 Our teams
               </h1>
               <p className="max-w-[14rem] text-base text-[#2e61d3] min-[930px]:self-end">

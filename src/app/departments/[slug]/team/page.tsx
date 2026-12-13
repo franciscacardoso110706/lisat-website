@@ -104,11 +104,11 @@ export default async function DepartmentTeamPage({
                     <span
                       aria-hidden="true"
                       className={clsx(
-                        '-translate-x-2 -translate-y-2 bg-[#2e61d3]',
+                        'translate-x-3 -translate-y-3 bg-[#eaf1fb]',
                         slant,
                       )}
                     />
-                    <div className={clsx('isolate overflow-hidden bg-[#2e61d3]', slant)}>
+                    <div className={clsx('isolate overflow-hidden bg-[#eaf1fb]', slant)}>
                       {/* Leans back, so the person stays upright. */}
                       <div className="absolute inset-y-0 -inset-x-[10%] skew-x-[6.84deg]">
                         {m.photo ? (

@@ -2,7 +2,8 @@
 
 import Image from 'next/image'
 import Link from 'next/link'
-import { motion } from 'framer-motion'
+import { useEffect, useRef, useState } from 'react'
+import { motion, useTransform, type MotionValue } from 'framer-motion'
 import { ArrowRight } from 'lucide-react'
 import { useRange, useSectionScroll } from '@/lib/motion'
 import { clsx } from '@/lib/utils'
@@ -70,60 +71,132 @@ export interface Moment {
 }
 
 /**
- * One photograph per moment and one word for it.
- *
- * The word drifts sideways against the scroll while the photograph drifts
- * vertically inside its frame — two slow movements in different directions,
- * which is what makes the section flow rather than slide.
+ * A timeline with a traveller. A small blue cube starts at the first stop and,
+ * as the reader scrolls, hops from stop to stop, leaving a blue trail behind
+ * it. Each stop lights up when the cube lands on it.
  */
 export function ExperienceMoments({ moments }: { moments: Moment[] }) {
+  const { ref, progress } = useSectionScroll<HTMLOListElement>([
+    'start 65%',
+    'end 85%',
+  ])
+  const [stops, setStops] = useState<number[]>([0, 0])
+  const stopCount = moments.length + 1 // every stop, then the end of the line
+  const nodes = useRef<(HTMLLIElement | null)[]>([])
+  const n = moments.length
+
+  // Where each stop sits inside the list, re-measured when the layout changes.
+  useEffect(() => {
+    const list = ref.current
+    if (!list) return
+    const measure = () => {
+      const tops = nodes.current.map((li) => (li ? li.offsetTop + 28 : 0))
+      if (tops.length === n) setStops([...tops, list.offsetHeight - 28])
+    }
+    measure()
+    const ro = new ResizeObserver(measure)
+    ro.observe(list)
+    return () => ro.disconnect()
+  }, [ref, n])
+
+  const marks = Array.from({ length: stopCount }, (_, i) => i / (stopCount - 1))
+  const y = useTransform(progress, marks, stops.length === stopCount ? stops : marks.map(() => 0))
+  const trail = useTransform(y, (v) => Math.max(v, 0))
+  // The hop: out to the side and bigger between stops, flat on a stop.
+  const mid = marks.flatMap((m, i) => {
+    const next = marks[i + 1]
+    return next === undefined ? [m] : [m, (m + next) / 2]
+  })
+  const hopX = useTransform(
+    progress,
+    mid,
+    mid.map((_, k) => (k % 2 === 0 ? 0 : k % 4 === 1 ? 34 : -34)),
+  )
+  const hopScale = useTransform(progress, mid, mid.map((_, k) => (k % 2 === 0 ? 1 : 1.6)))
+  const spinY = useTransform(progress, [0, 1], [0, 360 * stopCount])
+
   return (
-    <ol className="jx-list">
+    <ol ref={ref} className="jx-list">
+      <span className="jx-line" aria-hidden="true" />
+      <motion.span className="jx-line jx-line--fill" aria-hidden="true" style={{ height: trail, bottom: 'auto' }} />
+      <motion.span className="jx-traveller" aria-hidden="true" style={{ y, x: hopX, scale: hopScale }}>
+        <motion.span className="jx-cube" style={{ rotateX: -28, rotateY: spinY }}>
+          {[
+            'jx-cube-face--f',
+            'jx-cube-face--b',
+            'jx-cube-face--l',
+            'jx-cube-face--r',
+            'jx-cube-face--t',
+            'jx-cube-face--u',
+          ].map((face) => (
+            <span key={face} className={`jx-cube-face ${face}`} />
+          ))}
+        </motion.span>
+      </motion.span>
       {moments.map((moment, i) => (
-        <MomentRow key={moment.word} moment={moment} index={i} />
+        <MomentRow
+          key={moment.word}
+          moment={moment}
+          index={i}
+          at={marks[i]}
+          progress={progress}
+          setRef={(el) => {
+            nodes.current[i] = el
+          }}
+        />
       ))}
     </ol>
   )
 }
 
-function MomentRow({ moment, index }: { moment: Moment; index: number }) {
-  const { ref, progress } = useSectionScroll<HTMLLIElement>()
+function MomentRow({
+  moment,
+  index,
+  at,
+  progress,
+  setRef,
+}: {
+  moment: Moment
+  index: number
+  at: number
+  progress: MotionValue<number>
+  setRef: (el: HTMLLIElement | null) => void
+}) {
   const flip = index % 2 === 1
-  const wordX = useRange(progress, flip ? [-24, 24] : [24, -24])
-  const photoY = useRange(progress, [-36, 36])
+  // The circle only appears when the cube lands on it.
+  const arrive = Math.max(at, 0.001)
+  const appear = useTransform(progress, [Math.max(arrive - 0.05, 0), arrive], [0, 1])
+  const nodeScale = useTransform(appear, [0, 1], [0.4, 1])
 
   return (
-    <li ref={ref} className={clsx('jx-moment', flip && 'jx-moment--flip')}>
-      <motion.p className="jx-word" style={{ x: wordX }} aria-hidden="true">
-        {moment.word}
-      </motion.p>
+    <li ref={setRef} className={clsx('jx-moment', flip && 'jx-moment--flip')}>
+      <motion.span className="jx-node" aria-hidden="true" style={{ opacity: index === 0 ? 1 : appear, scale: index === 0 ? 1 : nodeScale }}>
+        {index + 1}
+      </motion.span>
 
-      <div className="jx-frame">
-        <motion.div className="absolute -inset-y-10 inset-x-0" style={{ y: photoY }}>
+      <div className="jx-card">
+        <p className="jx-word" aria-hidden="true">
+          {moment.word}
+        </p>
+
+        <div className="jx-frame">
           <Image
             src={moment.image}
             alt={moment.alt}
             fill
-            sizes="(min-width: 1024px) 70vw, 100vw"
+            loading="eager"
+            sizes="(min-width: 1024px) 40vw, 90vw"
             className="object-cover"
             style={{ objectPosition: moment.position ?? 'center' }}
           />
-        </motion.div>
-      </div>
+        </div>
 
-      <div className="jx-meta">
-        <span className="eyebrow tabular text-accent">
-          {String(index + 1).padStart(2, '0')}
-        </span>
-        {/* The word is decorative above; this is the version that is read. */}
         <h3 className="sr-only">{moment.word}</h3>
-        <p className="mt-3 text-sm leading-relaxed text-fg-muted">
-          {moment.caption}
-        </p>
+        <p className="jx-caption">{moment.caption}</p>
         {moment.href ? (
           <Link
             href={moment.href}
-            className="group mt-4 inline-flex items-center gap-2 font-display text-sm font-medium text-accent transition-colors hover:text-fg"
+            className="group mt-3 inline-flex items-center gap-2 font-display text-sm font-semibold text-white transition-colors hover:text-[#9fb8f5]"
           >
             The story
             <ArrowRight

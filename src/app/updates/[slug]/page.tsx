@@ -56,6 +56,13 @@ export default async function UpdatePage({
   const minutes = update.readingMinutes ?? readingTime(update.body)
   const related = relatedUpdates(update.slug)
 
+  // "Main part: second part" — the first half bold, the second light.
+  const colon = update.title.indexOf(': ')
+  const headline =
+    colon > 0
+      ? { main: update.title.slice(0, colon + 1), sub: update.title.slice(colon + 2) }
+      : { main: update.title, sub: '' }
+
   const jsonLd = {
     '@context': 'https://schema.org',
     '@type': 'NewsArticle',
@@ -68,7 +75,7 @@ export default async function UpdatePage({
   }
 
   /** The cover leads; the gallery follows. One sequence, not two blocks. */
-  const photographs = [update.cover, ...(update.gallery ?? [])]
+  const photographs = update.gallery ?? []
   const url = new URL(`/updates/${update.slug}`, site.url).toString()
 
   return (
@@ -79,23 +86,56 @@ export default async function UpdatePage({
       />
 
       <article className="ar">
-        <Section tone="paper" spacing="none" className="pt-[calc(var(--header-height)+2.5rem)]">
+        <section className="ar-hero tone-void">
+          <div className="ar-hero-photo">
+            <Image
+              src={update.cover.src}
+              alt={update.cover.alt}
+              fill
+              priority
+              sizes="100vw"
+              className="object-cover"
+              style={{ objectPosition: update.cover.position }}
+            />
+          </div>
+          <div className="ar-hero-veil" />
           <Container>
-            <Link href="/updates" className="ar-back">
-              <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
-              Back to updates
-            </Link>
+            <div className="ar-hero-inner">
+              <Link href="/updates" className="dp-back">
+                <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+                Back to updates
+              </Link>
+              <div className="ar-hero-text">
+                <p className="ar-hero-meta">
+                  <span>{categoryLabel(update.category)}</span>
+                  <span aria-hidden="true" className="ar-hero-dot" />
+                  <time dateTime={update.date}>{formatDate(update.date)}</time>
+                </p>
+                <h1 className="ar-hero-title">
+                  {headline.sub ? (
+                    <>
+                      {headline.main}
+                      <span className="ar-hero-title-sub">{headline.sub}</span>
+                    </>
+                  ) : (
+                    headline.main
+                  )}
+                </h1>
+              </div>
+            </div>
+          </Container>
+        </section>
 
-            <h1 className="ar-title mt-8">{update.title}</h1>
-
-            {update.lead ? <p className="ar-lead mt-6">{update.lead}</p> : null}
+        <Section tone="paper" spacing="none" className="pt-10 md:pt-12">
+          <Container>
+            {update.lead ? <p className="ar-lead">{update.lead}</p> : null}
 
             {/*
               Ruled above and below: the byline is the seam between the
               headline and the article, and a line either side is what a
               printed page would use to say so.
             */}
-            <div className="ar-byline mt-9">
+            <div className={`ar-byline ${update.lead ? 'mt-9' : ''}`}>
               <p className="ar-meta">
                 <span>
                   By <strong>{site.name} Team</strong>
@@ -113,12 +153,13 @@ export default async function UpdatePage({
           </Container>
         </Section>
 
-        {/* The photographs */}
-        <Section tone="paper" spacing="none" className="pt-10 md:pt-12">
-          <Container>
-            <ArticleGallery images={photographs} />
-          </Container>
-        </Section>
+        {photographs.length > 0 ? (
+          <Section tone="paper" spacing="none" className="pt-10 md:pt-12">
+            <Container>
+              <ArticleGallery images={photographs} />
+            </Container>
+          </Section>
+        ) : null}
 
         {/* The article */}
         <Section tone="paper" spacing="none" className="py-14 md:py-20">

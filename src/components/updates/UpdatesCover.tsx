@@ -1,54 +1,229 @@
 'use client'
 
+import { ChevronDown, ChevronLeft, ChevronRight, ChevronUp } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
 import Image from 'next/image'
-import { motion } from 'framer-motion'
-import { useTilt } from '@/lib/useTilt'
+import Link from 'next/link'
+import {
+  motion,
+  useMotionValue,
+  useSpring,
+  useTransform,
+  type MotionValue,
+} from 'framer-motion'
+import { Starfield } from '@/components/ui/Starfield'
 import { mission } from '@/data/mission'
-import type { CSSProperties } from 'react'
+import { clsx } from '@/lib/utils'
+import type { CSSProperties, PointerEvent } from 'react'
 
 /**
  * The journal cover.
  *
- * The page's dark moment, and one of only two on the site: everything below it
- * is light, which is what gives this opening its weight.
+ * The two words, one above the other, and a cube of the newest stories beside
+ * them. Each of the six faces is one story, so the cover changes by itself
+ * whenever the news does: the page hands in the latest updates and this
+ * component only draws them.
  *
- * Two enormous words with a fanned stack of real photographs sitting in front
- * of them — the overlap is the composition, not an accident. The words are
- * ordinary text, so the page still reads and indexes normally; the stack is
- * decorative and carries empty alt text.
- *
- * The fan-out on load is a CSS animation rather than a scroll or JS one, so it
- * plays even if the bundle never arrives. Cursor parallax is layered on top of
- * it through a separate element: the animation owns the outer transform, the
- * pointer owns the inner one, and the two never fight over the same property.
+ * The arrows and the dots turn the cube, and on a touch screen a swipe does:
+ * sideways round the four sides, up or down to the bottom and top faces. On a
+ * touch screen it also turns by itself until someone uses it. The mouse does
+ * not move it. The cube is seen slightly from above and the side, and every
+ * face is shaded by how far it turns away from the viewer, so it reads as a
+ * solid.
  */
 
-/**
- * Four photographs covering different sides of the project. Frames are 4:3 to
- * stay close to the sources, so the stack crops as little as possible.
- */
-const stack: {
+/** What one face of the cube needs; the page builds it from an update. */
+export interface CoverFace {
+  slug: string
+  title: string
+  label: string
   src: string
-  ratio: number
-  w: number
-  rotate: number
-  x: number
-  y: number
-  depth: number
-}[] = [
-  // Frames follow each photograph's own ratio, so nothing important is cropped.
-  { src: '/images/updates/careerfairs2-02.jpg', ratio: 0.75, w: 126, rotate: -9, x: -96, y: 16, depth: 24 },
-  { src: '/images/mission/render-cubesat.jpg', ratio: 1, w: 132, rotate: -3, x: -32, y: -12, depth: 14 },
-  { src: '/images/updates/easter-02.jpg', ratio: 0.75, w: 126, rotate: 4, x: 32, y: 12, depth: 20 },
-  { src: '/images/updates/jornadasdomar-04.jpg', ratio: 0.95, w: 134, rotate: 9, x: 96, y: -6, depth: 10 },
-]
+  alt: string
+  position?: string
+}
 
-export function UpdatesCover() {
-  const tilt = useTilt({ max: 1, lift: 1 })
+/** The resting turn: the right-hand neighbour shows at the edge of the front. */
+const BASE_YAW = -28
+/** The resting tilt, looking slightly down on the cube. */
+const BASE_PITCH = -30
+/** How far the cube tips to show its top (or, the other way, its bottom). */
+const TOP_PITCH = -60
+/** Four faces round the sides, one on top and one underneath. */
+const RING = 4
+const SIDE_STEP = 360 / RING
+
+type Place = 'side' | 'top' | 'bottom'
+
+/** One face. It is darker the further it turns away from the viewer. */
+function Face({
+  face,
+  place,
+  index = 0,
+  yaw,
+  pitch,
+  front,
+  priority,
+}: {
+  face: CoverFace
+  place: Place
+  index?: number
+  yaw: MotionValue<number>
+  pitch: MotionValue<number>
+  front: boolean
+  priority: boolean
+}) {
+  const rad = Math.PI / 180
+  const shade = useTransform([yaw, pitch], ([y, p]: number[]) => {
+    let facing: number
+    if (place === 'top') facing = Math.cos((p + 90) * rad)
+    else if (place === 'bottom') facing = Math.cos((p - 90) * rad)
+    else facing = Math.cos((y + index * SIDE_STEP) * rad) * Math.cos(p * rad)
+    return 0.62 * (1 - Math.max(0, facing))
+  })
+
+  const place3d =
+    place === 'top'
+      ? 'rotateX(90deg)'
+      : place === 'bottom'
+        ? 'rotateX(-90deg)'
+        : `rotateY(${index * SIDE_STEP}deg)`
+
+  return (
+    <div
+      className="absolute inset-0 [backface-visibility:hidden]"
+      style={
+        {
+          transform: `${place3d} translateZ(calc(var(--cube) * 0.5))`,
+        } as CSSProperties
+      }
+      aria-hidden={!front}
+      {...(front ? {} : { inert: true })}
+    >
+      <Link
+        href={`/updates/${face.slug}`}
+        className="group relative block h-full w-full overflow-hidden rounded-[0.35rem] border border-white/20"
+      >
+        <Image
+          src={face.src}
+          alt={face.alt}
+          fill
+          priority={priority}
+          sizes="320px"
+          className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.05]"
+          style={face.position ? { objectPosition: face.position } : undefined}
+        />
+        <span
+          aria-hidden="true"
+          className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/10 to-transparent"
+        />
+        <span className="absolute inset-x-0 bottom-0 p-4 text-left text-white">
+          <span className="block text-[0.625rem] font-semibold uppercase tracking-[0.12em] text-white/75">
+            {face.label}
+          </span>
+          <span className="mt-1 line-clamp-2 block text-base font-semibold leading-snug">
+            {face.title}
+          </span>
+        </span>
+        {/* The shading that makes the turning faces look solid. */}
+        <motion.span
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-[#050a14]"
+          style={{ opacity: shade }}
+        />
+      </Link>
+    </div>
+  )
+}
+
+export function UpdatesCover({ faces }: { faces: CoverFace[] }) {
+  // Six faces. With fewer than six stories, the first ones come round again.
+  const all: CoverFace[] =
+    faces.length === 0 ? [] : Array.from({ length: 6 }, (_, i) => faces[i % faces.length])
+  const ring = all.slice(0, RING)
+  const top = all[4]
+  const bottom = all[5]
+
+  const [index, setIndex] = useState(0)
+  // 0: round the sides, 1: looking at the top, -1: looking at the bottom.
+  const [tip, setTip] = useState(0)
+  const turns = ((index % RING) + RING) % RING
+  const swipeFrom = useRef<{ x: number; y: number } | null>(null)
+  // On a touch screen the cube turns by itself until someone uses it. (On a
+  // mouse it never does, so this flag is simply unused.)
+  const [auto, setAuto] = useState(true)
+
+  // Where the cube is heading, followed with a spring, plus the pointer's
+  // small push on top.
+  const yawTarget = useMotionValue(BASE_YAW)
+  const pitchTarget = useMotionValue(BASE_PITCH)
+  const yaw = useSpring(yawTarget, { stiffness: 70, damping: 16, mass: 0.9 })
+  const pitch = useSpring(pitchTarget, { stiffness: 70, damping: 16, mass: 0.9 })
+  useEffect(() => {
+    // Never square on: the top and bottom are shown from a corner, so the
+    // cube always reads as a solid.
+    // Looking at the top or bottom, the cube also turns the nearest way round
+    // so that the picture on that face reads upright (a little off square, to
+    // stay in three dimensions).
+    const round = BASE_YAW - index * SIDE_STEP
+    yawTarget.set(tip === 0 ? round : Math.round(round / 360) * 360 - 12)
+    pitchTarget.set(tip === 0 ? BASE_PITCH : tip === 1 ? TOP_PITCH : -TOP_PITCH)
+  }, [index, tip, yawTarget, pitchTarget])
+
+  useEffect(() => {
+    if (!auto) return
+    const touch = window.matchMedia('(pointer: coarse)').matches
+    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    if (!touch || still) return
+    const t = setInterval(() => {
+      setTip(0)
+      setIndex((i) => i + 1)
+    }, 4500)
+    return () => clearInterval(t)
+  }, [auto])
+
+  /** One step to the side. If the cube is on its top or bottom, it first
+   *  comes back round the sides. */
+  const side = (by: number) => {
+    setAuto(false)
+    if (tip !== 0) setTip(0)
+    else setIndex((i) => i + by)
+  }
+
+  /** One step up or down: towards the top (1) or the bottom (-1). */
+  const upDown = (by: number) => {
+    setAuto(false)
+    setTip((t) => Math.max(-1, Math.min(1, t + by)))
+  }
+
+  /** A swipe on the cube drags it: sideways round the sides, up to bring the
+   *  bottom round, down to bring the top. */
+  const onSwipeEnd = (e: PointerEvent) => {
+    const from = swipeFrom.current
+    swipeFrom.current = null
+    if (!from) return
+    const dx = e.clientX - from.x
+    const dy = e.clientY - from.y
+    if (Math.abs(dx) >= Math.abs(dy)) {
+      if (Math.abs(dx) > 40) side(dx < 0 ? 1 : -1)
+    } else if (Math.abs(dy) > 40) {
+      upDown(dy < 0 ? -1 : 1)
+    }
+  }
+
+  /** The dots, in order: the four sides, the top, the bottom. */
+  const show = (i: number) => {
+    setAuto(false)
+    if (i < RING) {
+      setTip(0)
+      setIndex((cur) => cur + (i - turns))
+    } else {
+      setTip(i === 4 ? 1 : -1)
+    }
+  }
+  const activeDot = tip === 1 ? 4 : tip === -1 ? 5 : turns
 
   return (
     <section
-      {...tilt.handlers}
       className="tone-void relative isolate flex min-h-[64svh] flex-col justify-center overflow-hidden pb-16 pt-[calc(var(--header-height)+1.5rem)] md:pb-20"
     >
       {/* A LISAT presentation, blurred into atmosphere behind the cover, as
@@ -65,21 +240,25 @@ export function UpdatesCover() {
         />
       </div>
       <div className="blur-hero-veil" aria-hidden="true" />
+      {/* A further layer of night over the photograph, to keep the cover dark. */}
+      <div aria-hidden="true" className="absolute inset-0 -z-[1] bg-[#030812]/55" />
+      {/* The blue light of the department cards, behind the cube and from
+          the top, and a sky of stars over it. */}
+      <div
+        aria-hidden="true"
+        className="absolute inset-0 -z-[1] bg-[radial-gradient(55%_75%_at_72%_52%,rgb(46_97_211/0.34),rgb(46_97_211/0.1)_50%,transparent_75%),radial-gradient(130%_85%_at_50%_0%,rgb(46_97_211/0.26),rgb(46_97_211/0.07)_50%,transparent_80%)] shadow-[inset_0_0_90px_rgb(46_97_211/0.15)]"
+      />
+      <Starfield className="absolute inset-0 -z-[1] h-full w-full" />
 
       {/* The cover itself */}
-      <div className="relative mx-auto flex w-full max-w-content items-center gutter">
-        <div className="relative w-full py-6">
-          {/* Words. Pushed to the edges so the stack lands over their inner
-              ends; on narrow screens they stack and the photographs sit
-              between them instead. */}
+      <div className="relative mx-auto w-full max-w-content gutter">
+        <div className="grid items-center gap-12 py-6 lg:grid-cols-[1.15fr_1fr] lg:gap-6 lg:py-10">
           {/* The one place on the site set in Anton. It is a condensed
               poster face, so it takes a larger size, no synthetic weight and
               open rather than tight tracking — all three of which would be
               wrong for the heading face used everywhere else. */}
-          <h1 className="flex flex-col items-center gap-0 text-center font-poster text-[clamp(2.5rem,5.6vw,5rem)] font-bold uppercase leading-[0.84] tracking-[0.005em] text-fg lg:flex-row lg:justify-between lg:gap-8 lg:text-left">
+          <h1 className="flex flex-col text-center font-poster text-[clamp(3rem,11.5vw,8.5rem)] font-bold uppercase leading-[0.95] tracking-[0.07em] text-fg lg:text-left lg:text-[clamp(3.5rem,6.6vw,7.25rem)]">
             <span className="enter-fade block">Mission</span>
-            {/* Room for the stack on large screens. */}
-            <span aria-hidden="true" className="hidden lg:block lg:w-[17rem] xl:w-[19rem]" />
             <span
               className="enter-fade block"
               style={{ animationDelay: '120ms' }}
@@ -88,100 +267,125 @@ export function UpdatesCover() {
             </span>
           </h1>
 
-          {/* The stack, centred over the words. */}
-          <ul className="pointer-events-none absolute inset-0 hidden items-center justify-center lg:flex lg:-translate-x-5">
-            {stack.map((photo, i) => (
-              <li
-                key={photo.src}
-                className="pointer-events-auto absolute transition-[z-index] duration-0 hover:z-30"
-                style={{ zIndex: 10 + i }}
+          {all.length ? (
+            <div
+              className="flex flex-col items-center justify-center translate-y-8 [--cube:12rem] sm:[--cube:14rem] lg:[--cube:16.5rem]"
+            >
+              <div
+                className="relative -m-12 p-12 [perspective:1100px]"
+                // The padding makes the touch area as big as the cube looks, tipped
+                // and turning. Swipes in any direction belong to the cube, not the page.
+                style={{ touchAction: 'none' }}
+                onPointerDown={(e) => {
+                  if (e.pointerType !== 'mouse')
+                    swipeFrom.current = { x: e.clientX, y: e.clientY }
+                }}
+                onPointerUp={onSwipeEnd}
+                onPointerCancel={() => (swipeFrom.current = null)}
               >
-                {/* Fan-out on load. Owns the resting rotation and offset. */}
-                <div
-                  className="photo-fan"
-                  style={
-                    {
-                      '--rot': `${photo.rotate}deg`,
-                      '--tx': `${photo.x}px`,
-                      '--ty': `${photo.y}px`,
-                      animationDelay: `${160 + i * 90}ms`,
-                    } as CSSProperties
-                  }
+                {/* A soft shadow on the "floor" under the cube. */}
+                <span
+                  aria-hidden="true"
+                  className="absolute bottom-2 left-1/2 h-8 w-[calc((100%-6rem)*0.95)] -translate-x-1/2 rounded-[50%] bg-black/55 blur-2xl"
+                />
+                <motion.div
+                  className="relative [transform-style:preserve-3d]"
+                  style={{
+                    width: 'var(--cube)',
+                    height: 'var(--cube)',
+                    rotateX: pitch,
+                    rotateY: yaw,
+                  }}
                 >
-                  {/* Hover: forward, larger, closer to upright. */}
-                  <div className="group transition-transform duration-500 ease-out hover:-translate-y-3 hover:scale-[1.06] hover:[transform:rotate(calc(var(--rot)*-0.45))]">
-                    {/* Cursor parallax, by depth. */}
-                    <motion.div
-                      style={{
-                        x: tilt.enabled ? tilt.layerX : 0,
-                        y: tilt.enabled ? tilt.layerY : 0,
-                        scale: 1 + photo.depth / 900,
-                      }}
-                    >
-                      <div
-                        className="relative overflow-hidden rounded-card border border-rule-strong shadow-lift-lg"
-                        style={{
-                          width: photo.w,
-                          aspectRatio: String(photo.ratio),
-                        }}
-                      >
-                        <Image
-                          src={photo.src}
-                          alt=""
-                          fill
-                          priority={i < 2}
-                          sizes="180px"
-                          className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
-                        />
-                      </div>
-                    </motion.div>
-                  </div>
-                </div>
-              </li>
-            ))}
-          </ul>
-
-          {/* Below lg the stack becomes a simple fanned pair — readable at
-              small sizes instead of an unreadable shrunk-down stack. */}
-          <ul className="mt-10 flex justify-center lg:hidden">
-            {stack.slice(0, 3).map((photo, i) => (
-              <li
-                key={photo.src}
-                className="-mx-6 first:ml-0 last:mr-0"
-                style={{ zIndex: 10 + i }}
-              >
-                <div
-                  className="photo-fan"
-                  style={
-                    {
-                      '--rot': `${photo.rotate * 0.7}deg`,
-                      '--tx': '0px',
-                      '--ty': '0px',
-                      animationDelay: `${160 + i * 90}ms`,
-                    } as CSSProperties
-                  }
-                >
-                  <div
-                    className="relative w-[6.5rem] overflow-hidden rounded-card border border-rule-strong shadow-lift-lg sm:w-[8.5rem]"
-                    style={{ aspectRatio: String(photo.ratio) }}
-                  >
-                    <Image
-                      src={photo.src}
-                      alt=""
-                      fill
-                      sizes="140px"
-                      className="object-cover"
+                  {ring.map((face, i) => (
+                    <Face
+                      key={`side-${i}`}
+                      face={face}
+                      place="side"
+                      index={i}
+                      yaw={yaw}
+                      pitch={pitch}
+                      front={tip === 0 && i === turns}
+                      priority={i < 2}
                     />
-                  </div>
-                </div>
-              </li>
-            ))}
-          </ul>
+                  ))}
+                  <Face
+                    face={top}
+                    place="top"
+                    yaw={yaw}
+                    pitch={pitch}
+                    front={tip === 1}
+                    priority={false}
+                  />
+                  <Face
+                    face={bottom}
+                    place="bottom"
+                    yaw={yaw}
+                    pitch={pitch}
+                    front={tip === -1}
+                    priority={false}
+                  />
+                </motion.div>
+              </div>
+
+              {/* Dots: pick any of the six faces, and the way in without a
+                  mouse. */}
+              <div className="mt-24 flex items-center gap-2 lg:mt-28">
+                <button
+                  type="button"
+                  onClick={() => side(-1)}
+                  aria-label="Previous story"
+                  className="mr-2 grid h-9 w-9 place-items-center rounded-full bg-white/10 text-white transition-colors hover:bg-white/25"
+                >
+                  <ChevronLeft className="h-5 w-5" aria-hidden="true" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => upDown(1)}
+                  disabled={tip === 1}
+                  aria-label="Show the top face"
+                  className="mr-2 grid h-9 w-9 place-items-center rounded-full bg-white/10 text-white transition-colors hover:bg-white/25 disabled:opacity-35"
+                >
+                  <ChevronUp className="h-5 w-5" aria-hidden="true" />
+                </button>
+                {all.map((face, i) => (
+                  <button
+                    key={`dot-${i}`}
+                    type="button"
+                    onClick={() => show(i)}
+                    aria-label={`Show: ${face.title}`}
+                    aria-current={i === activeDot ? 'true' : undefined}
+                    className={clsx(
+                      'h-2 rounded-full transition-all duration-300',
+                      i === activeDot ? 'w-6 bg-white' : 'w-2 bg-white/40 hover:bg-white/70',
+                    )}
+                  />
+                ))}
+                <button
+                  type="button"
+                  onClick={() => upDown(-1)}
+                  disabled={tip === -1}
+                  aria-label="Show the bottom face"
+                  className="ml-2 grid h-9 w-9 place-items-center rounded-full bg-white/10 text-white transition-colors hover:bg-white/25 disabled:opacity-35"
+                >
+                  <ChevronDown className="h-5 w-5" aria-hidden="true" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => side(1)}
+                  aria-label="Next story"
+                  className="ml-2 grid h-9 w-9 place-items-center rounded-full bg-white/10 text-white transition-colors hover:bg-white/25"
+                >
+                  <ChevronRight className="h-5 w-5" aria-hidden="true" />
+                </button>
+              </div>
+            </div>
+          ) : null}
         </div>
       </div>
 
       {/* Foot of the cover. Deliberately sparse. */}
-      <div className="relative mx-auto mt-8 w-full max-w-content gutter pb-4 md:mt-10 md:pb-6">
+      <div className="relative mx-auto mt-4 w-full max-w-content gutter pb-4 md:mt-6 md:pb-6">
         <p className="max-w-sm text-[0.9375rem] leading-relaxed text-fg-muted">
           Follow the people, milestones and moments behind {mission.name}.
         </p>

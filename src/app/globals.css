@@ -3606,85 +3606,250 @@
     }
   }
 
-  /* ---- The experience: one word, one photograph ---- */
+  /* ---- The experience: a timeline ---- */
   .jx-list {
+    position: relative;
     display: grid;
-    gap: 5rem;
+    gap: 4rem;
+    padding-left: 4.25rem;
   }
 
+  .jx-line {
+    position: absolute;
+    top: 1.75rem;
+    bottom: 1.75rem;
+    left: 1.5rem;
+    width: 3px;
+    border-radius: 999px;
+    background-color: rgb(255 255 255 / 0.12);
+  }
+
+  .jx-line--fill {
+    background: linear-gradient(to bottom, #2e61d3, #6f96f0);
+    box-shadow: 0 0 14px rgb(46 97 211 / 0.8);
+  }
+
+  .jx-traveller {
+    position: absolute;
+    top: 0;
+    left: 1.5rem;
+    z-index: 2;
+    width: 0;
+    height: 0;
+    pointer-events: none;
+    perspective: 500px;
+    filter: drop-shadow(0 0 10px rgb(46 97 211 / 0.9));
+  }
+
+  .jx-cube {
+    position: absolute;
+    top: -1.25rem;
+    left: -1.25rem;
+    width: 2.5rem;
+    height: 2.5rem;
+    transform-style: preserve-3d;
+  }
+
+  .jx-cube-face {
+    position: absolute;
+    inset: 0;
+    border: 1px solid rgb(255 255 255 / 0.85);
+    background: linear-gradient(135deg, rgb(111 150 240 / 0.9), rgb(46 97 211 / 0.85));
+  }
+
+  .jx-cube-face--f { transform: translateZ(1.25rem); }
+  .jx-cube-face--b { transform: rotateY(180deg) translateZ(1.25rem); }
+  .jx-cube-face--l { transform: rotateY(-90deg) translateZ(1.25rem); }
+  .jx-cube-face--r { transform: rotateY(90deg) translateZ(1.25rem); }
+  .jx-cube-face--t { transform: rotateX(90deg) translateZ(1.25rem); }
+  .jx-cube-face--u { transform: rotateX(-90deg) translateZ(1.25rem); }
+
   .jx-moment {
+    position: relative;
+  }
+
+  .jx-node {
+    position: absolute;
+    top: 0;
+    left: -4.25rem;
     display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: 1.25rem;
+    place-items: center;
+    width: 3.5rem;
+    height: 3.5rem;
+    border: 2px solid #2e61d3;
+    border-radius: 999px;
+    background-color: #0c1728;
+    font-family: var(--font-display), system-ui, sans-serif;
+    font-size: 1.25rem;
+    font-weight: 800;
+    color: #fff;
+    box-shadow:
+      0 0 0 6px #0c1728,
+      0 0 22px rgb(46 97 211 / 0.75),
+      inset 0 0 14px rgb(46 97 211 / 0.45);
+  }
+
+  .jx-card {
+    max-width: 40rem;
+    padding-top: 0.25rem;
   }
 
   .jx-word {
-    position: relative;
-    z-index: 1;
     font-family: var(--font-display), system-ui, sans-serif;
-    font-size: clamp(3.25rem, 11vw, 9.5rem);
-    font-weight: 600;
-    line-height: 0.95;
-    letter-spacing: -0.055em;
-    white-space: nowrap;
-    will-change: transform;
+    font-size: clamp(2.5rem, 7vw, 4.5rem);
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -0.04em;
+    color: #fff;
   }
 
   .jx-frame {
     position: relative;
     overflow: hidden;
-    aspect-ratio: 4 / 3;
-    border-radius: 1.75rem;
-    background-color: rgb(var(--surface-sunken));
+    margin-top: 1.25rem;
+    aspect-ratio: 3 / 2;
+    border-radius: 20px;
+    background-color: rgb(255 255 255 / 0.06);
+    box-shadow: 0 0 0 1px rgb(255 255 255 / 0.1), 0 20px 50px rgb(0 0 0 / 0.35);
   }
 
-  .jx-meta {
-    max-width: 22rem;
-  }
-
-  @media (min-width: 768px) {
-    .jx-list {
-      gap: 8rem;
-    }
-
-    .jx-frame {
-      aspect-ratio: 3 / 2;
-      border-radius: 2.25rem;
-    }
+  .jx-caption {
+    margin-top: 1rem;
+    font-size: 0.9375rem;
+    line-height: 1.6;
+    color: rgb(255 255 255 / 0.8);
   }
 
   @media (min-width: 1024px) {
+    .jx-list {
+      padding-left: 0;
+      gap: 3rem;
+    }
+
+    .jx-line {
+      left: 50%;
+      margin-left: -1.5px;
+    }
+
+    .jx-traveller {
+      left: 50%;
+    }
+
     .jx-moment {
-      grid-template-columns: repeat(12, minmax(0, 1fr));
-      column-gap: 2.5rem;
-      row-gap: 1.5rem;
+      width: 50%;
+      padding-right: 4.5rem;
     }
 
-    .jx-word {
-      grid-column: 1 / -1;
+    .jx-card {
+      margin-left: auto;
     }
 
-    .jx-frame {
-      grid-column: 4 / -1;
-      grid-row: 2;
+    .jx-node {
+      left: auto;
+      right: -1.75rem;
     }
 
-    .jx-meta {
-      grid-column: 1 / 4;
-      grid-row: 2;
-      align-self: end;
+    /* The right-hand stops start beside the foot of the left-hand ones, so
+       the two columns interlock instead of leaving a gap on each side. */
+    .jx-moment--flip {
+      margin-top: -9rem;
+      margin-left: 50%;
+      padding-right: 0;
+      padding-left: 4.5rem;
     }
 
-    .jx-moment--flip .jx-word {
-      text-align: right;
+    .jx-moment--flip .jx-card {
+      margin-left: 0;
     }
 
-    .jx-moment--flip .jx-frame {
-      grid-column: 1 / 10;
+    .jx-moment--flip .jx-node {
+      right: auto;
+      left: -1.75rem;
     }
+  }
 
-    .jx-moment--flip .jx-meta {
-      grid-column: 10 / -1;
+  /* ---- Mission: milestones in orbit ---- */
+  .mo-track {
+    position: relative;
+    margin-top: -3.5rem;
+  }
+
+  .mo-sticky {
+    position: sticky;
+    top: 0;
+    display: flex;
+    align-items: flex-start;
+    padding-top: 5.5rem;
+    /* Sideways the ring is cut at the screen edge; downwards nothing is. */
+    overflow-x: clip;
+    overflow-y: visible;
+  }
+
+  .mo-stage {
+    position: relative;
+    width: 100%;
+    height: 40rem;
+  }
+
+  .mo-svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    pointer-events: none;
+  }
+
+  /* The whole loop, dim, as the original path was; the cube lights it. */
+  .mo-ring {
+    stroke: rgb(255 255 255 / 0.14);
+    stroke-width: 3;
+  }
+
+  .mo-svg--top {
+    z-index: 1;
+  }
+
+  .mo-trail {
+    stroke: #8fb0ff;
+    stroke-width: 4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    filter: drop-shadow(0 0 8px rgb(70 120 240 / 0.95));
+  }
+
+  .mo-cube {
+    z-index: 300;
+    position: absolute;
+    width: 0;
+    height: 0;
+    perspective: 500px;
+    filter: drop-shadow(0 0 10px rgb(46 97 211 / 0.9));
+    pointer-events: none;
+  }
+
+  .mo-card {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 16rem;
+    will-change: transform, opacity;
+  }
+
+  /* The glow a photograph takes on when the cube arrives. */
+  .mo-photo {
+    box-shadow:
+      0 0 0 calc(3px * var(--touch, 0)) rgb(143 176 255 / var(--touch, 0)),
+      0 0 calc(34px * var(--touch, 0)) calc(4px * var(--touch, 0)) rgb(70 120 240 / calc(0.85 * var(--touch, 0)));
+  }
+
+  .mo-detail {
+    opacity: var(--detail, 1);
+  }
+
+  @media (min-width: 640px) {
+    .mo-card {
+      width: 26rem;
     }
   }
 
@@ -3780,6 +3945,49 @@
     transition:
       border-color 0.3s ease,
       background-color 0.3s ease;
+  }
+
+  .jd-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.85rem 1.6rem;
+    border: 1px solid rgb(255 255 255 / 0.22);
+    border-radius: 999px;
+    background-color: rgb(46 97 211 / 0.14);
+    font-family: var(--font-display), system-ui, sans-serif;
+    font-size: 1rem;
+    font-weight: 600;
+    white-space: nowrap;
+    color: #fff;
+    transition:
+      border-color 0.3s ease,
+      background-color 0.3s ease;
+  }
+
+  .jd-chip-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.85rem 1.6rem;
+    border: 1px solid var(--rule-strong);
+    border-radius: 999px;
+    background-color: rgb(var(--surface-raised));
+    font-family: var(--font-display), system-ui, sans-serif;
+    font-size: 1rem;
+    font-weight: 600;
+    white-space: nowrap;
+    color: rgb(var(--fg));
+    transition:
+      border-color 0.3s ease,
+      background-color 0.3s ease;
+  }
+
+  a.jd-chip-pill:hover {
+    border-color: rgb(var(--accent) / 0.6);
+  }
+
+  a.jd-pill:hover {
+    border-color: rgb(255 255 255 / 0.6);
+    background-color: rgb(46 97 211 / 0.45);
   }
 
   a.jd-chip:hover {
@@ -4641,6 +4849,85 @@
     font-weight: 500;
     letter-spacing: 0;
     text-transform: none;
+  }
+
+  /* ---- Article hero: the cover, large, with the headline over it ---- */
+  .ar-hero {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    min-height: 82svh;
+    overflow: hidden;
+    padding-block: calc(var(--header-height) + 1.5rem) 3.5rem;
+  }
+
+  .ar-hero > :last-child {
+    display: flex;
+    width: 100%;
+  }
+
+  .ar-hero-photo {
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+  }
+
+  .ar-hero-veil {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background:
+      linear-gradient(to top, rgb(12 23 40 / 0.9) 0%, rgb(12 23 40 / 0.45) 40%, transparent 75%),
+      linear-gradient(rgb(46 97 211 / 0.55), rgb(46 97 211 / 0.55));
+  }
+
+  .ar-hero-inner {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    width: 100%;
+  }
+
+  .ar-hero-text {
+    margin-top: auto;
+    padding-top: 4rem;
+    max-width: 58rem;
+  }
+
+  .ar-hero-meta {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    font-family: var(--font-display), system-ui, sans-serif;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: rgb(var(--lisat-white));
+  }
+
+  .ar-hero-dot {
+    width: 0.25rem;
+    height: 0.25rem;
+    border-radius: 999px;
+    background-color: rgb(var(--lisat-white) / 0.6);
+  }
+
+  /* Second half of a two-part headline: the same size, set light. */
+  .ar-hero-title-sub {
+    display: block;
+    margin-top: 0.3em;
+    font-weight: 300;
+    letter-spacing: 0.02em;
+  }
+
+  .ar-hero-title {
+    margin-top: 1rem;
+    font-family: var(--font-display), system-ui, sans-serif;
+    font-size: clamp(1.75rem, 3.8vw, 3.25rem);
+    font-weight: 800;
+    line-height: 1.08;
+    letter-spacing: 0.02em;
+    text-wrap: balance;
+    color: rgb(var(--lisat-white));
   }
 
   .ar-title {

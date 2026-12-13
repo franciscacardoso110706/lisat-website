@@ -2,386 +2,224 @@
 
 import { useEffect, useRef } from 'react'
 import Image from 'next/image'
-import { ArrowRight } from 'lucide-react'
+import { useScroll } from 'framer-motion'
 import { Container, Section } from '@/components/ui/Section'
 import { SectionIndex } from '@/components/ui/Technical'
 import { phases } from '@/data/mission'
-import { clsx } from '@/lib/utils'
 
 /**
- * The mission, travelled rather than listed.
+ * The mission, in orbit.
  *
- * On a wide screen the section pins and vertical scrolling drives a horizontal
- * journey: a blue signal runs along a curved path while each milestone lights
- * as it reaches the middle of the viewport. The path is SVG so it can actually
- * curve, and the signal is a stroke dash offset tied to scroll progress.
+ * The milestones ride a glowing ellipse seen from a little above: the ones on
+ * the far side are small, dim and soft, the one in front is large and sharp.
+ * Scrolling turns the ring, so each milestone comes round from the back to
+ * the front in turn, and a small blue cube rides the ring between them.
  *
- * ## Why GSAP here
- *
- * ScrollTrigger's `containerAnimation` is the reason. It lets each milestone
- * own a trigger expressed against the *horizontal* tween rather than against
- * page scroll, so "this milestone is near the centre" stays correct without
- * recomputing positions by hand. Nothing in Framer Motion does that cleanly.
- * GSAP is imported inside the effect, so it is fetched only when this section
- * actually mounts and never lands in the shared bundle.
- *
- * ## What renders without it
- *
- * The markup below is a readable vertical timeline on its own: every date,
- * title, description and photograph is in the DOM, and the horizontal layout
- * is applied by a class the effect adds. If the script never runs, if the
- * reader prefers reduced motion, or if the screen is small, they get that
- * vertical timeline — which is the right shape for those cases anyway, not a
- * degraded one.
+ * The section is as tall as the journey needs and the stage sticks to the
+ * screen while the ring turns. Every milestone is in the markup in order, so
+ * without script they are simply a list.
  */
 
-/** Horizontal room each milestone gets while travelling. */
-const SLOT = 620
-const LEAD_IN = 340
-const LEAD_OUT = 560
-
-/**
- * Vertical wander of the path, as a fraction of the track height. Biased just
- * below centre: the milestones sitting *above* the line carry photography and
- * so need more room than the ones below it.
- */
-const RISE = [0.52, 0.46, 0.57, 0.47, 0.56, 0.48, 0.53]
-
-function buildPath(count: number, width: number, height: number) {
-  const xs = Array.from({ length: count }, (_, i) => LEAD_IN + i * SLOT)
-  const ys = xs.map((_, i) => height * (RISE[i % RISE.length] ?? 0.5))
-
-  // Start off-canvas on the left, curve in, thread the nodes, then lift away.
-  let d = `M -120 ${height * 0.62} C ${LEAD_IN * 0.35} ${height * 0.6}, ${LEAD_IN * 0.6} ${ys[0]}, ${xs[0]} ${ys[0]}`
-  for (let i = 1; i < count; i += 1) {
-    const cx = (xs[i - 1] + xs[i]) / 2
-    d += ` C ${cx} ${ys[i - 1]}, ${cx} ${ys[i]}, ${xs[i]} ${ys[i]}`
-  }
-  const lastX = xs[count - 1]
-  const lastY = ys[count - 1]
-  d += ` C ${lastX + LEAD_OUT * 0.4} ${lastY}, ${width - 120} ${height * 0.3}, ${width + 160} ${height * 0.18}`
-  return { d, xs, ys }
-}
+const TAU = Math.PI * 2
 
 export function MissionJourney() {
-  const root = useRef<HTMLDivElement>(null)
-  const viewport = useRef<HTMLDivElement>(null)
   const track = useRef<HTMLDivElement>(null)
-  const signal = useRef<SVGPathElement>(null)
+  const stage = useRef<HTMLDivElement>(null)
+  const ring = useRef<SVGEllipseElement>(null)
+  const trail = useRef<SVGPathElement>(null)
+  const cube = useRef<HTMLSpanElement>(null)
+  const cubeBody = useRef<HTMLSpanElement>(null)
+  const items = useRef<(HTMLLIElement | null)[]>([])
+  const n = phases.length
 
-  const count = phases.length
-  const trackWidth = LEAD_IN + (count - 1) * SLOT + LEAD_OUT
-  const trackHeight = 620
-  const { d, xs, ys } = buildPath(count, trackWidth, trackHeight)
+  const { scrollYProgress } = useScroll({
+    target: track,
+    offset: ['start start', 'end end'],
+  })
 
   useEffect(() => {
-    const viewportEl = viewport.current
-    const trackEl = track.current
-    const rootEl = root.current
-    if (!viewportEl || !trackEl || !rootEl) return
+    const stageEl = stage.current
+    const ringEl = ring.current
+    const trailEl = trail.current
+    const cubeEl = cube.current
+    const bodyEl = cubeBody.current
+    if (!stageEl || !ringEl || !trailEl || !cubeEl || !bodyEl) return
 
-    const small = window.matchMedia('(max-width: 1023px)')
-    const still = window.matchMedia('(prefers-reduced-motion: reduce)')
-    if (small.matches || still.matches) return
+    let rx = 400
+    let ry = 80
+    let cx = 0
+    let cy = 0
+    // Half the height of a photograph: each card hangs from its photo's centre.
+    let pc = 100
+    // Where the cube waits on the ring: at the right edge of the front photograph.
+    let cubeAngle = 0.3
 
-    let dispose = () => {}
-    let cancelled = false
+    const render = (raw: number) => {
+      const p = Math.min(Math.max(raw, 0), 1)
+      // Milestone k is in front when progress is k / (n - 1).
+      const turn = p * (n - 1) * (TAU / n)
 
-    ;(async () => {
-      const [{ gsap }, { ScrollTrigger }] = await Promise.all([
-        import('gsap'),
-        import('gsap/ScrollTrigger'),
-      ])
-      if (cancelled) return
-      gsap.registerPlugin(ScrollTrigger)
+      // Where the cube waits, across from the middle of the ring.
+      const cubeX = Math.sin(cubeAngle) * rx
+      let touching = 0
+      items.current.forEach((li, i) => {
+        if (!li) return
+        // The ring turns so the photographs slide right to left under the
+        // cube: against them, the cube travels left to right.
+        const a = i * (TAU / n) - turn
+        const t = (Math.cos(a) + 1) / 2 // 1 in front, 0 at the back
+        const x = Math.sin(a) * rx
+        const y = Math.cos(a) * ry
+        li.style.transformOrigin = `50% ${pc}px`
+        li.style.transform = `translate(-50%, ${-pc}px) translate(${x}px, ${y}px) scale(${0.46 + 0.54 * t})`
+        // A milestone appears as the ring brings it round, not before.
+        const reveal = Math.min(Math.max((p * (n - 1) - (i - 1.7)) / 0.8, 0), 1)
+        li.style.opacity = `${reveal}`
+        // Dimmed with brightness, not opacity, so the photograph stays solid
+        // and the line never shows through it.
+        const shade = 0.35 + 0.65 * t ** 1.3
+        li.style.zIndex = `${2 + Math.round(t * 100)}`
+        li.style.filter = `brightness(${shade.toFixed(3)})${t < 0.6 ? ` blur(${((0.6 - t) * 2.2).toFixed(2)}px)` : ''}`
+        // When the cube reaches a photograph it vanishes into it, and the
+        // photograph takes on its glow.
+        const halfW = (li.offsetWidth * (0.46 + 0.54 * t)) / 2
+        const reach = Math.min(cubeX - (x - halfW), x + halfW - cubeX)
+        let touch = t > 0.8 ? Math.min(Math.max(reach / 36, 0), 1) : 0
+        // The first photograph starts out already lit: the cube is in it.
+        if (i === 0) touch = Math.max(touch, Math.min(Math.max(1 - (p * (n - 1)) / 0.3, 0), 1))
+        touching = Math.max(touching, touch)
+        li.style.setProperty('--touch', `${touch}`)
+        li.style.setProperty('--detail', `${Math.min(Math.max((t - 0.9) / 0.1, 0), 1)}`)
+        li.style.pointerEvents = t > 0.85 ? 'auto' : 'none'
+      })
 
-      const ctx = gsap.context(() => {
-        rootEl.dataset.journey = 'horizontal'
-
-        const travel = () => trackEl.scrollWidth - window.innerWidth
-
-        /**
-         * How much vertical scroll the horizontal move costs.
-         *
-         * At 1 the track moves a pixel sideways for every pixel scrolled,
-         * which is far too quick to read: the milestones fly past. Stretching
-         * the distance slows the whole sequence down without changing what it
-         * does. The signal trigger below must use the same figure or the line
-         * drifts out of step with the track.
-         *
-         * Measured rather than guessed: at 1.6 one notch of a wheel moved the
-         * track 62px against a 620px milestone slot, so ten notches crossed a
-         * milestone. At 2.1 it takes thirteen.
-         */
-        const PACE = 2.1
-        const distance = () => travel() * PACE
-
-        // The horizontal move. Linear, because every milestone trigger below
-        // is expressed against it and `containerAnimation` requires it.
-        const horizontal = gsap.to(trackEl, {
-          x: () => -travel(),
-          ease: 'none',
-          scrollTrigger: {
-            trigger: viewportEl,
-            pin: true,
-            scrub: 0.5,
-            start: 'center center',
-            end: () => '+=' + distance(),
-            invalidateOnRefresh: true,
-            anticipatePin: 1,
-          },
-        })
-
-        // The signal running along the path, drawn by scroll.
-        const path = signal.current
-        if (path) {
-          const len = path.getTotalLength()
-          gsap.set(path, { strokeDasharray: len, strokeDashoffset: len })
-          gsap.to(path, {
-            strokeDashoffset: 0,
-            ease: 'none',
-            scrollTrigger: {
-              trigger: viewportEl,
-              scrub: 0.5,
-              start: 'center center',
-              end: () => '+=' + distance(),
-              invalidateOnRefresh: true,
-            },
-          })
-        }
-
-        // Each milestone reacts to reaching the middle of the viewport.
-        const items = gsap.utils.toArray<HTMLElement>('[data-milestone]', trackEl)
-        items.forEach((item) => {
-          const node = item.querySelector('[data-node]')
-          const pulse = item.querySelector('[data-pulse]')
-          const content = item.querySelector('[data-content]')
-          const media = item.querySelector('[data-media] img')
-          const frame = item.querySelector('[data-media]')
-
-          gsap.set(content, { opacity: 0.32, y: 18 })
-          gsap.set(node, { scale: 0.55 })
-          // The frame fades; only the picture inside drifts. Scaling the frame
-          // would crop the photograph, which is the whole thing to avoid.
-          if (frame) gsap.set(frame, { opacity: 0.32, y: 18 })
-          if (media) gsap.set(media, { scale: 1.06 })
-
-          const tl = gsap.timeline({
-            scrollTrigger: {
-              trigger: item,
-              containerAnimation: horizontal,
-              start: 'left 82%',
-              end: 'right 18%',
-              scrub: true,
-              invalidateOnRefresh: true,
-            },
-          })
-          tl.to(node, { scale: 1, duration: 0.35, ease: 'power2.out' }, 0)
-            .to(content, { opacity: 1, y: 0, duration: 0.45, ease: 'power2.out' }, 0.08)
-          if (frame) tl.to(frame, { opacity: 1, y: 0, duration: 0.45, ease: 'power2.out' }, 0.08)
-          // Settles to exactly 1 — the final state is the uncropped picture.
-          if (media) tl.to(media, { scale: 1, duration: 0.9, ease: 'none' }, 0)
-          // Past centre it steps back, but stays legible.
-          tl.to(content, { opacity: 0.6, duration: 0.35, ease: 'none' }, 0.8)
-            .to(node, { scale: 0.8, duration: 0.35, ease: 'none' }, 0.8)
-          if (frame) tl.to(frame, { opacity: 0.6, duration: 0.35, ease: 'none' }, 0.8)
-
-          // A single pulse as the signal arrives, not a loop.
-          ScrollTrigger.create({
-            trigger: item,
-            containerAnimation: horizontal,
-            start: 'left 55%',
-            onEnter: () =>
-              gsap.fromTo(
-                pulse,
-                { scale: 0.6, opacity: 0.7 },
-                { scale: 2.4, opacity: 0, duration: 0.9, ease: 'power2.out' },
-              ),
-          })
-        })
-
-        // Late-loading photography changes the measurements.
-        const imgs = Array.from(trackEl.querySelectorAll('img'))
-        let pending = imgs.filter((i) => !i.complete).length
-        if (pending) {
-          imgs.forEach((i) => {
-            if (i.complete) return
-            const done = () => {
-              pending -= 1
-              if (pending <= 0) ScrollTrigger.refresh()
-            }
-            i.addEventListener('load', done, { once: true })
-            i.addEventListener('error', done, { once: true })
-          })
-        }
-      }, rootEl)
-
-      dispose = () => {
-        ctx.revert()
-        delete rootEl.dataset.journey
+      // The cube stays in view at the front of the ring, right against the
+      // photograph; the ring turns under it and the line it lays slides away
+      // with the photographs, from right to left.
+      const a0 = cubeAngle
+      const sweep = p * (n - 1) * (TAU / n)
+      const ca = a0
+      let d = ''
+      const steps = Math.max(2, Math.ceil(sweep / 0.06))
+      for (let k = 0; k <= steps; k += 1) {
+        const ak = a0 - sweep + (sweep * k) / steps
+        d += `${k ? 'L' : 'M'} ${(cx + Math.sin(ak) * rx).toFixed(1)} ${(cy + Math.cos(ak) * ry).toFixed(1)} `
       }
-    })()
-
-    return () => {
-      cancelled = true
-      dispose()
+      trailEl.setAttribute('d', d)
+      const ct = (Math.cos(ca) + 1) / 2
+      cubeEl.style.transform = `translate(${Math.sin(ca) * rx}px, ${Math.cos(ca) * ry}px) scale(${0.7 + 0.6 * ct})`
+      cubeEl.style.opacity = `${1 - touching}`
+      bodyEl.style.transform = `rotateX(-28deg) rotateY(${-sweep * 3}rad)`
     }
-  }, [])
+
+    const measure = () => {
+      const w = stageEl.clientWidth
+      rx = Math.min(w * (w < 640 ? 0.85 : 0.62), 1100)
+      ry = w < 640 ? 80 : 150
+      cx = w / 2
+      const photo = items.current[0]?.querySelector<HTMLElement>('.mo-photo') ?? null
+      if (photo) pc = photo.offsetHeight / 2
+      const half = (items.current[0]?.offsetWidth ?? 300) / 2 + 36
+      cubeAngle = Math.asin(Math.min(half / rx, 0.95))
+      cy = ry + 36
+      items.current.forEach((li) => {
+        if (li) li.style.top = `${cy}px`
+      })
+      ringEl.setAttribute('cx', `${w / 2}`)
+      ringEl.setAttribute('cy', `${cy}`)
+      ringEl.setAttribute('rx', `${rx}`)
+      ringEl.setAttribute('ry', `${ry}`)
+      cubeEl.style.left = `${w / 2}px`
+      cubeEl.style.top = `${cy}px`
+      render(scrollYProgress.get())
+    }
+
+    measure()
+    const ro = new ResizeObserver(measure)
+    ro.observe(stageEl)
+    const off = scrollYProgress.on('change', render)
+    return () => {
+      ro.disconnect()
+      off()
+    }
+  }, [scrollYProgress, n])
 
   return (
-    <Section tone="void" spacing="none" id="journey" clip={false} className="py-0">
-      <Container wide className="pb-14 pt-24 md:pb-20 md:pt-32">
+    <Section tone="void" spacing="none" id="journey" clip={false} className="pb-24 pt-0 md:pb-32">
+      <Container wide className="pb-0 pt-24 md:pt-32">
         <div className="max-w-2xl">
           <SectionIndex index="03" label="Journey" />
           <h2 className="mt-9 text-display-md">From an idea to orbit.</h2>
         </div>
       </Container>
 
-      {/*
-        `data-journey="horizontal"` is set by the effect once GSAP has taken
-        over. Until then — and on small screens, and under reduced motion —
-        the CSS below keeps this a readable vertical timeline.
-      */}
-      <div ref={root} className="journey">
-        <div ref={viewport} className="journey-viewport">
-          <div
-            ref={track}
-            className="journey-track"
-            style={
-              {
-                '--track-w': `${trackWidth}px`,
-                '--track-h': `${trackHeight}px`,
-              } as React.CSSProperties
-            }
-          >
-            {/* The path. Inactive beneath, signal drawn on top. */}
-            <svg
-              className="journey-path"
-              width={trackWidth}
-              height={trackHeight}
-              viewBox={`0 0 ${trackWidth} ${trackHeight}`}
-              fill="none"
-              aria-hidden="true"
-            >
-              <path
-                d={d}
-                stroke="rgb(var(--glow) / 0.16)"
-                strokeWidth="2"
-                strokeLinecap="round"
-              />
-              <path
-                ref={signal}
-                d={d}
-                stroke="rgb(var(--brand))"
-                strokeWidth="2.5"
-                strokeLinecap="round"
-                style={{ filter: 'drop-shadow(0 0 10px rgb(var(--glow) / 0.55))' }}
-              />
+      <div ref={track} className="mo-track" style={{ height: `${n * 55 + 60}vh` }}>
+        <div className="mo-sticky">
+          <div ref={stage} className="mo-stage">
+            <svg className="mo-svg" aria-hidden="true">
+              <defs>
+                <linearGradient id="mo-ring" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" stopColor="#2e61d3" stopOpacity="0.15" />
+                  <stop offset="1" stopColor="#6f96f0" stopOpacity="0.95" />
+                </linearGradient>
+              </defs>
+              <ellipse ref={ring} className="mo-ring" fill="none" />
             </svg>
 
-            <ol className="journey-list">
-              {phases.map((phase, i) => {
-                /*
-                 * A milestone with a photograph puts the picture on one side
-                 * of the path and its words on the other — the composition
-                 * the brief sketches, and the reason the photograph can be
-                 * large: each side only has to carry one thing.
-                 *
-                 * Milestones without a photograph keep a single block and
-                 * alternate sides, which stops the run of them reading as a
-                 * column of identical cards.
-                 */
-                const hasMedia = Boolean(phase.image)
-                const textAbove = !hasMedia && i % 2 === 1
-                return (
-                  <li
-                    key={phase.id}
-                    data-milestone
-                    className="journey-item"
-                    // Coordinates travel as custom properties so the vertical
-                    // layout can ignore them. Inline `left`/`top` would beat
-                    // the stylesheet and drag the page sideways.
-                    style={
-                      {
-                        '--x': `${xs[i]}px`,
-                        '--y': `${ys[i]}px`,
-                      } as React.CSSProperties
-                    }
-                  >
-                    {hasMedia ? (
-                      <div className="journey-slot journey-slot--media">
-                        <div
-                          data-media
-                          className="relative w-full overflow-hidden rounded-card bg-surface-raised"
-                          // Matched to the photograph's own ratio, so `cover`
-                          // has nothing to crop and no face is cut off.
-                          style={{ aspectRatio: String(phase.imageRatio ?? 1.5) }}
-                        >
-                          <Image
-                            src={phase.image as string}
-                            alt={phase.imageAlt ?? ''}
-                            fill
-                            loading="lazy"
-                            sizes="(min-width: 1024px) 18rem, 20rem"
-                            className="object-cover will-change-transform"
-                            style={
-                              phase.imagePosition
-                                ? { objectPosition: phase.imagePosition }
-                                : undefined
-                            }
-                          />
-                        </div>
-                      </div>
-                    ) : null}
+            <svg className="mo-svg mo-svg--top" aria-hidden="true">
+              <path ref={trail} className="mo-trail" fill="none" />
+            </svg>
 
-                    <div
-                      className={clsx(
-                        'journey-slot',
-                        hasMedia
-                          ? 'journey-slot--text'
-                          : textAbove
-                            ? 'journey-slot--above'
-                            : 'journey-slot--below',
-                      )}
-                    >
-                      <div data-content className="journey-content">
-                        <p className="eyebrow tabular inline-flex rounded-control border border-accent/30 px-3.5 py-2 text-accent">
-                          {phase.period}
-                        </p>
-                        <h3 className="mt-4 text-[clamp(1.5rem,2.2vw,2rem)] font-semibold leading-[1.05] tracking-tightest text-chalk">
-                          {phase.name}
-                        </h3>
-                        <p className="mt-3 text-[0.9375rem] leading-relaxed text-chalk-muted">
-                          {phase.description}
-                        </p>
-                      </div>
-                    </div>
-
-                    {/* The node on the path. */}
-                    <span className="journey-node" aria-hidden="true">
-                      <span data-pulse className="journey-pulse" />
-                      <span
-                        data-node
-                        className={clsx(
-                          'journey-dot',
-                          phase.status === 'planned' && 'journey-dot--planned',
-                        )}
-                      />
-                    </span>
-                  </li>
-                )
-              })}
-            </ol>
-
-            {/* The path carries on past the last confirmed milestone. */}
-            <p className="journey-tail">
-              <span className="text-chalk">The mission</span>
-              <br />
-              <span className="inline-flex items-center gap-2 text-accent">
-                continues
-                <ArrowRight className="h-5 w-5" aria-hidden="true" />
+            <span ref={cube} className="mo-cube" aria-hidden="true">
+              <span ref={cubeBody} className="jx-cube">
+                {[
+                  'jx-cube-face--f',
+                  'jx-cube-face--b',
+                  'jx-cube-face--l',
+                  'jx-cube-face--r',
+                  'jx-cube-face--t',
+                  'jx-cube-face--u',
+                ].map((face) => (
+                  <span key={face} className={`jx-cube-face ${face}`} />
+                ))}
               </span>
-            </p>
+            </span>
+
+            <ol className="contents">
+              {phases.map((phase, i) => (
+                <li
+                  key={phase.id}
+                  ref={(el) => {
+                    items.current[i] = el
+                  }}
+                  className="mo-card"
+                >
+                  {phase.image ? (
+                    <div className="mo-photo relative aspect-[16/10] w-full overflow-hidden rounded-[20px] bg-surface-raised">
+                      <Image
+                        src={phase.image}
+                        alt={phase.imageAlt ?? ''}
+                        fill
+                        sizes="(min-width: 640px) 26rem, 16rem"
+                        className="object-cover"
+                        style={phase.imagePosition ? { objectPosition: phase.imagePosition } : undefined}
+                      />
+                    </div>
+                  ) : (
+                    <div className="mo-photo aspect-[16/10] w-full rounded-[20px] border border-white/15 bg-white/5" />
+                  )}
+                  <div className="mo-detail">
+                    <p className="eyebrow tabular mt-4 text-accent">{phase.period}</p>
+                    <h3 className="mt-1.5 text-[clamp(1.125rem,1.6vw,1.5rem)] font-semibold leading-tight tracking-tightest text-chalk">
+                      {phase.name}
+                    </h3>
+                    <p className="mt-2 text-[0.875rem] leading-relaxed text-chalk-muted">
+                      {phase.description}
+                    </p>
+                  </div>
+                </li>
+              ))}
+            </ol>
           </div>
         </div>
       </div>

@@ -6,11 +6,8 @@ import { ButtonAnchor, ButtonLink } from '@/components/ui/Button'
 import { RevealLines } from '@/components/ui/RevealLines'
 import { Reveal } from '@/components/ui/Reveal'
 import { OrbitBackdrop } from '@/components/ui/OrbitBackdrop'
-import {
-  ExperienceMoments,
-  HeroPhoto,
-  type Moment,
-} from '@/components/join/JoinMotion'
+import { Starfield } from '@/components/ui/Starfield'
+import { ExperienceMoments, type Moment } from '@/components/join/JoinMotion'
 import { recruitment, statusCopy } from '@/data/recruitment'
 import { departmentRoute, departments } from '@/data/departments'
 import { contact, site } from '@/data/site'
@@ -71,29 +68,11 @@ const moments: Moment[] = [
   },
 ]
 
-/**
- * Fragments of the departments' own photography — not cards, not
- * descriptions. The Departments page does the explaining.
- *
- * `shape` is the full class name on purpose: Tailwind drops component classes
- * it cannot find written out in the source, so a name assembled from parts
- * would lose its CSS.
- */
-const fragments = [
-  { src: '/images/mission/lisat-01-internal.jpg', shape: 'jd-frag--wide', position: '50% 50%' },
-  { src: '/images/departments/cdh.jpg', shape: 'jd-frag--round', position: '50% 22%' },
-  { src: '/images/updates/cdr-04.jpg', shape: 'jd-frag--tall', position: '50% 40%' },
-  { src: '/images/mission/team-work-03.jpg', shape: 'jd-frag--wide', position: '50% 50%' },
-  { src: '/images/departments/stc.jpg', shape: 'jd-frag--round', position: '50% 24%' },
-  { src: '/images/updates/bootcamp-05.jpg', shape: 'jd-frag--tall', position: '40% 50%' },
-  { src: '/images/updates/easter-01.jpg', shape: 'jd-frag--wide', position: '50% 40%' },
-] as const
-
 export default function JoinUsPage() {
   return (
     <>
       {/* ── Hero ─────────────────────────────────────────────────────── */}
-      <Section tone="paper" spacing="none" className="pb-16 pt-[calc(var(--header-height)+1rem)] md:pb-24 md:pt-[calc(var(--header-height)+2.5rem)]">
+      <Section tone="paper" spacing="none" className="pb-14 pt-[calc(var(--header-height)+1rem)] md:pb-20 md:pt-[calc(var(--header-height)+2.5rem)]">
         <Container wide>
           <div className="flex flex-wrap items-center justify-between gap-4">
             <p className="eyebrow flex items-center gap-3 text-accent">
@@ -125,22 +104,21 @@ export default function JoinUsPage() {
               </ButtonLink>
             </div>
           </div>
-
-          <div className="mt-12 md:mt-16">
-            <HeroPhoto
-              src="/images/updates/altice-05.jpg"
-              alt="A LISAT member facing a ground-station antenna at MEO’s Satellite Operations Center"
-              position="62% 58%"
-            />
-          </div>
         </Container>
       </Section>
 
       {/* ── The experience ───────────────────────────────────────────── */}
-      <Section tone="cloud" join="soft" spacing="none" className="py-20 md:py-32">
+      <Section tone="void" join="soft" spacing="none" className="relative isolate !overflow-visible pb-16 pt-28 after:absolute after:inset-x-0 after:top-full after:-z-[1] after:h-24 after:bg-[#0c1728] after:content-[''] md:pb-20 md:pt-44">
+        {/* Blue light, as on the department cards, and a few stars. Clipped
+            here so the section itself stays open for the curve below it. */}
+        <div aria-hidden="true" className="soft-edge-top absolute inset-0 -z-[1] overflow-hidden">
+          <div className="absolute inset-0 bg-[radial-gradient(60%_22%_at_15%_6%,rgb(46_97_211/0.3),transparent_70%),radial-gradient(55%_20%_at_88%_38%,rgb(46_97_211/0.26),transparent_70%),radial-gradient(60%_20%_at_20%_72%,rgb(46_97_211/0.22),transparent_70%),radial-gradient(70%_16%_at_60%_100%,rgb(46_97_211/0.3),transparent_70%)]" />
+          <Starfield className="absolute inset-0 h-full w-full opacity-70" />
+        </div>
+
         <Container wide>
           <div className="max-w-2xl">
-            <p className="eyebrow text-accent">The experience</p>
+            <p className="eyebrow text-[#9fb8f5]">The experience</p>
             <h2 className="mt-6 text-display-sm">
               A real mission, with everything that comes with it.
             </h2>
@@ -153,7 +131,7 @@ export default function JoinUsPage() {
       </Section>
 
       {/* ── One mission, different ways to build it ──────────────────── */}
-      <Section tone="ice" join="soft" spacing="none" className="py-20 md:py-32">
+      <Section tone="ice" join="soft" spacing="none" className="relative py-20 md:py-32">
         <Container wide>
           <div className="grid gap-10 lg:grid-cols-12 lg:items-end">
             <RevealLines
@@ -172,68 +150,43 @@ export default function JoinUsPage() {
           </div>
         </Container>
 
-        {/* Full-bleed and drifting: fragments, not a catalogue. */}
-        <div className="jd-flow mt-14 md:mt-20" aria-hidden="true">
+        {/* The departments, drifting by. */}
+        <div className="jd-flow mt-14 md:mt-20" aria-label="Our departments">
           <div className="flow-track jd-track">
             {[0, 1].map((copyIndex) => (
-              <div key={copyIndex} className="jd-set">
-                {fragments.map((f) => (
-                  <div key={f.src} className={`jd-frag ${f.shape}`}>
-                    <Image
-                      src={f.src}
-                      alt=""
-                      fill
-                      sizes="(min-width: 768px) 360px, 240px"
-                      className="object-cover"
-                      style={{ objectPosition: f.position }}
-                    />
-                  </div>
-                ))}
-              </div>
+              <ul key={copyIndex} className="jd-set" aria-hidden={copyIndex === 1}>
+                {departments
+                  .filter((d) => d.slug !== 'board')
+                  .map((d) => {
+                    const href = departmentRoute(d.slug)
+                    return (
+                      <li key={d.slug}>
+                        {href ? (
+                          <Link href={href} className="jd-chip-pill" tabIndex={copyIndex === 1 ? -1 : undefined}>
+                            {d.name}
+                          </Link>
+                        ) : (
+                          <span className="jd-chip-pill">{d.name}</span>
+                        )}
+                      </li>
+                    )
+                  })}
+              </ul>
             ))}
           </div>
         </div>
-
-        <Container wide>
-          <ul className="mt-10 flex flex-wrap gap-x-2 gap-y-2 md:mt-12">
-            {departments
-              .filter((d) => d.slug !== 'board')
-              .map((d) => {
-                const href = departmentRoute(d.slug)
-                const label = (
-                  <>
-                    <span className="font-mono text-[0.6875rem] tracking-[0.14em] text-accent">
-                      {d.abbr}
-                    </span>
-                    <span>{d.name}</span>
-                  </>
-                )
-                return (
-                  <li key={d.slug}>
-                    {href ? (
-                      <Link href={href} className="jd-chip">
-                        {label}
-                      </Link>
-                    ) : (
-                      <span className="jd-chip">{label}</span>
-                    )}
-                  </li>
-                )
-              })}
-          </ul>
-        </Container>
       </Section>
 
       {/* ── Who we're looking for ────────────────────────────────────── */}
       <Section tone="cloud" join="soft" spacing="none" className="py-20 md:py-32">
-        <Container>
-          <div className="mx-auto max-w-3xl text-center">
+        <Container wide>
+          <div className="max-w-3xl">
             <p className="eyebrow text-accent">Who we&rsquo;re looking for</p>
             <RevealLines
               className="mt-7 text-display-md"
               lines={['Curious.', 'Committed.', { text: 'Ready to learn.', className: 'text-brand' }]}
             />
-            <p className="mx-auto mt-8 max-w-xl text-lead text-fg-muted">
+            <p className="mt-8 max-w-xl text-lead text-fg-muted">
               No space experience needed. Most of the team is at{' '}
               {site.institution}, with members from FCUL and ISEG too.
             </p>
