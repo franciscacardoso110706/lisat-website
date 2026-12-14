@@ -31,7 +31,8 @@ export function memberPhotoUrl(
     // matches `object-top` in the existing card.
     .crop('top')
     .auto('format')
-    .quality(82)
+    // Next re-encodes this file again, so compress lightly here.
+    .quality(92)
     .url()
 }
 
@@ -56,6 +57,6 @@ export function landscapePhotoUrl(
     .height(Math.round((width * 2) / 3))
     .fit('crop')
     .auto('format')
-    .quality(80)
+    .quality(92)
     .url()
 }

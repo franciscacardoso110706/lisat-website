@@ -109,8 +109,12 @@ export default async function DepartmentTeamPage({
                       )}
                     />
                     <div className={clsx('isolate overflow-hidden bg-[#eaf1fb]', slant)}>
-                      {/* Leans back, so the person stays upright. */}
-                      <div className="absolute inset-y-0 -inset-x-[10%] skew-x-[6.84deg]">
+                      {/* Leans back, so the person stays upright. The frame
+                          leans right at the top, where the face is, so the
+                          photograph moves right with it to keep the face on
+                          the frame's centre line. Wider than the frame so the
+                          shift never opens a gap at a corner. */}
+                      <div className="absolute inset-y-0 -inset-x-[16%] translate-x-[4%] skew-x-[6.84deg]">
                         {m.photo ? (
                           <Image
                             src={m.photo}

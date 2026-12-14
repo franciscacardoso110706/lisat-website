@@ -57,6 +57,13 @@ const nextConfig: NextConfig = {
   images: {
     formats: ['image/avif', 'image/webp'],
     /**
+     * Next 16 only serves the qualities listed here, and coerces any other
+     * value to the closest entry. With 90 as the only entry, every photograph
+     * on the site is encoded at 90 instead of the default 75, which left
+     * visible blocking in the large hero and article photographs.
+     */
+    qualities: [90],
+    /**
      * Photographs uploaded through Sanity Studio are served from Sanity's
      * CDN. `next/image` refuses any remote host that is not listed here, so
      * without this entry every CMS photo would fail to render.
