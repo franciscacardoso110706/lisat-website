@@ -1,8 +1,37 @@
 import { createImageUrlBuilder } from '@sanity/image-url'
 import type { Image as SanityImage } from 'sanity'
+import { portraitFaces } from '@/data/portrait-faces'
 import { dataset, projectId } from './env'
 
 const builder = createImageUrlBuilder({ projectId, dataset })
+
+/** How tall a face is in a portrait, and how much room sits above it. */
+const FACE_HEIGHT = 0.28
+const FACE_TOP = 0.22
+
+/** The 4:5 window that puts this photograph's face where every other one is. */
+function faceRect(source: SanityImage) {
+  const ref = (source.asset as { _ref?: string } | undefined)?._ref
+  const match = ref?.match(/^image-([0-9a-f]+)-(\d+)x(\d+)-/)
+  const face = match && portraitFaces[match[1]]
+  if (!match || !face) return null
+
+  const [cx, top, size] = face
+  const sourceWidth = Number(match[2])
+  const sourceHeight = Number(match[3])
+  // Never past the bottom of the photograph: the body has to meet the edge.
+  const height = Math.min(size / FACE_HEIGHT, (1 - top) / (1 - FACE_TOP), 1)
+  const h = Math.floor(height * sourceHeight)
+  const w = Math.min(Math.floor((h * 4) / 5), sourceWidth)
+  const clamp = (v: number, max: number) => Math.round(Math.min(Math.max(v, 0), max))
+
+  return {
+    left: clamp(cx * sourceWidth - w / 2, sourceWidth - w),
+    top: clamp((top - FACE_TOP * height) * sourceHeight, sourceHeight - h),
+    width: w,
+    height: h,
+  }
+}
 
 /**
  * Builds a URL for an uploaded image.
@@ -22,8 +51,10 @@ export function memberPhotoUrl(
 ): string | null {
   if (!source?.asset) return null
 
-  return builder
-    .image(source)
+  const rect = faceRect(source)
+  const image = builder.image(source)
+
+  return (rect ? image.rect(rect.left, rect.top, rect.width, rect.height) : image)
     .width(width)
     .height(Math.round((width * 5) / 4))
     .fit('crop')
