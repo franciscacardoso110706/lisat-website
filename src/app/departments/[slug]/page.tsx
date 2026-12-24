@@ -2,13 +2,14 @@ import type { Metadata } from 'next'
 import Image from 'next/image'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import { ArrowDown, ArrowLeft, ArrowRight, Play } from 'lucide-react'
+import { ArrowDown, ArrowLeft } from 'lucide-react'
 import { Container, Section } from '@/components/ui/Section'
 import { SectionIndex } from '@/components/ui/Technical'
 import { Reveal } from '@/components/ui/Reveal'
 import { RevealLines } from '@/components/ui/RevealLines'
 import { Counter } from '@/components/ui/Counter'
-import { DepartmentVideo } from '@/components/departments/DepartmentVideo'
+import { ScrollSatellite } from '@/components/departments/ScrollSatellite'
+import { NextDepartment } from '@/components/departments/NextDepartment'
 import { departments, getDepartment } from '@/data/departments'
 import { membersOfDepartment } from '@/lib/team-source'
 import { fetchDepartmentMedia } from '@/sanity/departments'
@@ -16,10 +17,11 @@ import { mission, subsystems } from '@/data/mission'
 import type { Department, TeamMember } from '@/lib/types'
 
 /**
- * People, the cover photograph and the video come from Sanity, so published
- * edits appear within a minute without a redeploy.
+ * People and the cover photograph come from Sanity, so published edits
+ * appear within a minute without a redeploy.
  */
 export const revalidate = 60
+
 
 export function generateStaticParams() {
   return departments.map((d) => ({ slug: d.slug }))
@@ -97,10 +99,9 @@ const segmentLabel: Record<Department['segment'], string> = {
  *
  *   cover      a full-width photograph and the name, set large
  *   about      the summary and the areas it covers, with four counts
- *   video      the department's own video, from the Studio
- *   team       everyone in it, photographs from the Studio
- *   system     its part of LISAT-01: a render, the verified role, and its
- *              responsibilities as a bento
+ *   team      everyone in it, photographs from the Studio
+ *   system     its part of LISAT-01: a render, the verified role as a
+ *              subtitle, and its responsibilities in light blue boxes
  *   next       the next department
  *
  * Every figure is counted from the data and every line about the spacecraft
@@ -135,20 +136,18 @@ export default async function DepartmentPage({
     { value: dept.disciplines.length, label: 'Engineering areas' },
   ].filter((c) => c.value > 0)
 
-  // The bento always fills its rows: the last tile takes whatever the row
-  // still has free. Two columns on tablets (the role on a row of its own),
-  // four on wide screens (the role 2 × 2, the first responsibility 2 wide).
+  // The responsibility boxes always fill their rows: two columns on tablets,
+  // three on wide screens, and the last box takes what its row has left.
   const tasks = dept.responsibilities.length
   const spanSm = tasks % 2 === 1 ? 2 : 1
-  const usedLg = 4 + 2 + Math.max(tasks - 1, 0)
-  const spanLg = (tasks > 1 ? 1 : 2) + ((4 - (usedLg % 4)) % 4)
+  const spanLg = 3 - ((tasks - 1) % 3)
 
   // Chapter numbers follow from which chapters are on the page.
   let chapter = 0
   const n = () => String(++chapter).padStart(2, '0')
 
   return (
-    <>
+    <div className="dp-v2">
       {/* ── Cover: full width, the name set large ────────────────────── */}
       <section className="dp-hero tone-void">
         <div className="dp-hero-photo" aria-hidden="true">
@@ -178,26 +177,25 @@ export default async function DepartmentPage({
             <p className="dp-tagline enter-fade" style={{ animationDelay: '320ms' }}>
               {dept.summary}
             </p>
-            <div className="dp-actions enter-fade" style={{ animationDelay: '440ms' }}>
-              <a href="#video" className="dp-btn dp-btn--primary">
-                <span className="dp-btn-icon" aria-hidden="true">
-                  <Play className="h-3.5 w-3.5" />
-                </span>
-                Watch the video
-              </a>
-              {members.length ? (
+            {members.length ? (
+              <div className="dp-actions enter-fade" style={{ animationDelay: '440ms' }}>
                 <a href="#team" className="dp-btn dp-btn--ghost">
                   Meet the team
                   <ArrowDown className="h-4 w-4" aria-hidden="true" />
                 </a>
-              ) : null}
-            </div>
+              </div>
+            ) : null}
           </div>
         </Container>
       </section>
 
+      {/* Everything below the cover: one surface that curves up into the
+          cover and carries the orbital lines, so they run on from section
+          to section without a break. */}
+      <div className="dp-orbits rounded-t-feature -mt-8 md:-mt-12">
+      <ScrollSatellite />
       {/* ── About ────────────────────────────────────────────────────── */}
-      <Section tone="paper" join="curve" spacing="none" className="pb-16 pt-20 md:pb-24 md:pt-28">
+      <Section tone="paper" spacing="none" className="pb-16 pt-20 md:pb-24 md:pt-28">
         <Container wide>
           <div className="dp-about">
             <div>
@@ -216,6 +214,8 @@ export default async function DepartmentPage({
               ) : null}
             </div>
 
+            {/* Side by side under the title: the number in blue, what it
+                counts beneath it. */}
             <ul className="dp-counts">
               {counts.map((c, i) => (
                 <Reveal as="li" key={c.label} delay={i * 0.06} className="dp-count">
@@ -230,42 +230,10 @@ export default async function DepartmentPage({
         </Container>
       </Section>
 
-      {/* ── Video ────────────────────────────────────────────────────── */}
-      <Section
-        tone="cloud"
-        join="soft"
-        spacing="none"
-        id="video"
-        className="scroll-mt-[var(--nav-height)] py-16 md:py-24"
-      >
-        <Container wide>
-          <div className="dp-video-grid">
-            <div className="dp-video-text">
-              <SectionIndex index={n()} label="Video" />
-              <RevealLines
-                as="h2"
-                className="ed-title dp-h2 mt-5"
-                lines={['Inside', { text: `${dept.abbr}.`, className: 'ed-title-blue' }]}
-              />
-              <Reveal delay={0.1}>
-                <p className="dp-lede">
-                  A look inside {dept.name}: the people, the work, and their
-                  part of {mission.name}.
-                </p>
-              </Reveal>
-            </div>
-            <Reveal className="dp-video-frame" delay={0.12}>
-              <DepartmentVideo video={media.video} poster={cover} name={dept.name} />
-            </Reveal>
-          </div>
-        </Container>
-      </Section>
-
       {/* ── Team ─────────────────────────────────────────────────────── */}
       {members.length ? (
         <Section
           tone="paper"
-          join="soft"
           spacing="none"
           id="team"
           className="scroll-mt-[var(--nav-height)] py-16 md:py-24"
@@ -329,36 +297,43 @@ export default async function DepartmentPage({
               </div>
             </div>
 
-            {/* What it is responsible for, as a bento with the verified role
-                as its anchor. */}
-            <div className="dp-bento">
-              <Reveal className="dp-role tone-hull">
-                <p className="eyebrow text-accent">On {mission.name}</p>
-                <p className="dp-role-text">{dept.roleOnLisat01}</p>
-                {inFlight && inFlight !== dept.roleOnLisat01 ? (
-                  <p className="dp-role-sub">
-                    <span className="eyebrow text-fg-faint">In the flight system</span>
-                    {inFlight}
-                  </p>
-                ) : null}
-              </Reveal>
-
-              {dept.responsibilities.map((r, i) => (
-                <Reveal
-                  key={r}
-                  delay={Math.min(i, 5) * 0.05}
-                  className={i === 0 ? 'dp-task dp-task--lead' : 'dp-task'}
-                  style={
-                    i === tasks - 1
-                      ? ({ '--span-sm': spanSm, '--span-lg': spanLg } as React.CSSProperties)
-                      : undefined
-                  }
-                >
-                  <span className="dp-task-num tabular">R.{String(i + 1).padStart(2, '0')}</span>
-                  <span className="dp-task-text">{r}</span>
+            {/* The verified role as a subtitle, then each responsibility in
+                a light blue box. */}
+            <div className="dp-brief">
+                <Reveal>
+                  <p className="eyebrow text-accent">On {mission.name}</p>
+                  <h3 className="dp-brief-title">{dept.roleOnLisat01}</h3>
+                  {inFlight && inFlight !== dept.roleOnLisat01 ? (
+                    <p className="dp-brief-sub">
+                      <span className="eyebrow text-fg-faint">In the flight system</span>
+                      {inFlight}
+                    </p>
+                  ) : null}
                 </Reveal>
-              ))}
-            </div>
+
+                <ul className="dp-boxes">
+                  {dept.responsibilities.map((r, i) => (
+                    <Reveal
+                      as="li"
+                      key={r}
+                      delay={Math.min(i, 5) * 0.05}
+                      style={
+                        i === tasks - 1
+                          ? ({ '--span-sm': spanSm, '--span-lg': spanLg } as React.CSSProperties)
+                          : undefined
+                      }
+                      className="dp-box-cell"
+                    >
+                      <div className="dp-box">
+                        <span className="dp-task-num tabular">R.{String(i + 1).padStart(2, '0')}</span>
+                        <span className="dp-task-text">
+                          <Words text={r} />
+                        </span>
+                      </div>
+                    </Reveal>
+                  ))}
+                </ul>
+              </div>
           </div>
         </Container>
       </Section>
@@ -366,17 +341,32 @@ export default async function DepartmentPage({
       {/* ── The next department ─────────────────────────────────────── */}
       <Section tone="paper" spacing="none" className="pb-24 md:pb-32">
         <Container wide>
-          <Link href={`/departments/${next.slug}`} className="dp-next group">
-            <span>
-              <span className="eyebrow text-fg-faint">Next department</span>
-              <span className="dp-next-name">{next.name}</span>
-            </span>
-            <span className="dp-next-go" aria-hidden="true">
-              <ArrowRight className="h-5 w-5" />
-            </span>
-          </Link>
+          <NextDepartment href={`/departments/${next.slug}`} name={next.name} />
         </Container>
       </Section>
+      </div>
+    </div>
+  )
+}
+
+/**
+ * A line of text with each word in its own span, so the word under the
+ * pointer can grow on its own (see `.dp-word`). Screen readers get the
+ * sentence whole.
+ */
+function Words({ text }: { text: string }) {
+  const words = text.split(' ')
+  return (
+    <>
+      <span className="sr-only">{text}</span>
+      <span aria-hidden="true">
+        {words.map((w, i) => (
+          <span key={i}>
+            <span className="dp-word">{w}</span>
+            {i < words.length - 1 ? ' ' : null}
+          </span>
+        ))}
+      </span>
     </>
   )
 }

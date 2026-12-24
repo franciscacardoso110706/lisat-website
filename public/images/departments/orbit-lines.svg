@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 1800" fill="none">
+  <!--
+    Orbital lines behind a department page. The tile repeats down the page:
+    both trajectories leave the bottom edge at the same x, and with the same
+    vertical tangent, as they enter at the top, so the lines run on without a
+    seam. The ellipses stay inside the tile.
+  -->
+  <g stroke="#3A76D9" stroke-width="1.25" stroke-linecap="round">
+    <!-- Two crossing trajectories, one solid, one dashed. -->
+    <path d="M260 0C260 300 1180 500 1180 900S260 1500 260 1800" stroke-opacity="0.22"/>
+    <path d="M1300 0C1300 350 120 550 120 900S1300 1450 1300 1800" stroke-opacity="0.16" stroke-dasharray="2 12"/>
+
+    <!-- Two orbit planes, one each side, offset down the tile. -->
+    <ellipse cx="1240" cy="430" rx="250" ry="86" transform="rotate(-18 1240 430)" stroke-opacity="0.16"/>
+    <ellipse cx="1240" cy="430" rx="318" ry="118" transform="rotate(-18 1240 430)" stroke-opacity="0.08"/>
+    <ellipse cx="190" cy="1340" rx="236" ry="78" transform="rotate(14 190 1340)" stroke-opacity="0.16"/>
+  </g>
+
+  <!-- A satellite on each trajectory. -->
+  <g fill="#3A76D9">
+    <circle cx="720" cy="412" r="3.5" fill-opacity="0.45"/>
+    <circle cx="710" cy="1350" r="3" fill-opacity="0.35"/>
+  </g>
+</svg>
