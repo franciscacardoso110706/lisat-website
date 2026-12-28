@@ -143,10 +143,6 @@ export default async function DepartmentPage({
   const usedLg = 4 + 2 + Math.max(tasks - 1, 0)
   const spanLg = (tasks > 1 ? 1 : 2) + ((4 - (usedLg % 4)) % 4)
 
-  // Chapter numbers follow from which chapters are on the page.
-  let chapter = 0
-  const n = () => String(++chapter).padStart(2, '0')
-
   return (
     <>
       {/* ── Cover: full width, the name set large ────────────────────── */}
@@ -163,9 +159,7 @@ export default async function DepartmentPage({
           </Link>
 
           <div className="dp-hero-text">
-            <p className="dp-hero-id enter-fade" style={{ animationDelay: '60ms' }}>
-              <span className="tabular">{String(deptIndex + 1).padStart(2, '0')}</span>
-              <span aria-hidden="true">/</span>
+            <p className="dp-hero-id section-label enter-fade" style={{ animationDelay: '60ms' }}>
               {dept.abbr}
             </p>
             <h1 className="dp-title">
@@ -201,7 +195,7 @@ export default async function DepartmentPage({
         <Container wide>
           <div className="dp-about">
             <div>
-              <SectionIndex index={n()} label={`About ${dept.abbr}`} />
+              <SectionIndex label={`About ${dept.abbr}`} />
               <RevealLines
                 as="h2"
                 className="ed-title dp-h2 mt-5"
@@ -241,7 +235,7 @@ export default async function DepartmentPage({
         <Container wide>
           <div className="dp-video-grid">
             <div className="dp-video-text">
-              <SectionIndex index={n()} label="Video" />
+              <SectionIndex label="Video" />
               <RevealLines
                 as="h2"
                 className="ed-title dp-h2 mt-5"
@@ -273,7 +267,7 @@ export default async function DepartmentPage({
           <Container wide>
             <div className="dp-head">
               <div>
-                <SectionIndex index={n()} label="Team" />
+                <SectionIndex label="Team" />
                 <RevealLines
                   as="h2"
                   className="ed-title dp-h2 mt-5"
@@ -315,7 +309,7 @@ export default async function DepartmentPage({
               </Reveal>
 
               <div className="dp-sys-text">
-                <SectionIndex index={n()} label={`${segmentLabel[dept.segment]} / ${dept.abbr}`} />
+                <SectionIndex label={`${segmentLabel[dept.segment]}, ${dept.abbr}`} />
                 <RevealLines
                   as="h2"
                   className="ed-title dp-h2 mt-5"

@@ -238,6 +238,24 @@
     @apply font-display text-[0.75rem] font-semibold uppercase tracking-[0.06em];
   }
 
+  /* The label above a section title, the same everywhere on the site: the face of
+     the titles, bold, in ordinary case and without numbers or rules. Colour is
+     left to each label. */
+  .section-label {
+    font-family: var(--font-display), system-ui, sans-serif;
+    font-size: 1rem;
+    font-weight: 700;
+    line-height: 1.3;
+    letter-spacing: -0.01em;
+    text-transform: none;
+  }
+
+  @media (min-width: 768px) {
+    .section-label {
+      font-size: 1.125rem;
+    }
+  }
+
   /* Header labels: Montserrat, the face of the headings, in ordinary case.
      Set as words rather than as tracked capitals, so the bar reads like the
      titles on the page instead of like an annotation. */
@@ -2380,21 +2398,7 @@
   }
 
   .dp-hero-id {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.75rem;
-    font-family: var(--font-display), system-ui, sans-serif;
-    font-size: 0.75rem;
-    letter-spacing: 0.18em;
-    text-transform: uppercase;
     color: rgb(var(--lisat-blue-soft));
-  }
-
-  .dp-hero-id::after {
-    content: '';
-    width: 3rem;
-    height: 1px;
-    background-color: rgb(var(--lisat-blue-soft) / 0.6);
   }
 
   .dp-title {
@@ -3096,11 +3100,14 @@
 
   /* ---- Hero ---- */
   .hm-hero {
-    position: relative;
+    /* Pinned while the mission panel rises over it. `--hm-top` is set by
+       HomeHero when the hero is taller than the window. */
+    position: sticky;
+    top: var(--hm-top, 0px);
     isolation: isolate;
     display: flex;
     align-items: center;
-    min-height: 72svh;
+    min-height: 100svh;
     overflow: hidden;
     /* Extra room at the bottom: the next section curves up into it. */
     padding-block: calc(var(--header-height) + 3rem) 7rem;
@@ -3110,7 +3117,6 @@
     position: absolute;
     inset: 0;
     z-index: -2;
-    animation: hm-settle 1.8s cubic-bezier(0.16, 1, 0.3, 1) both;
   }
 
   @keyframes hm-settle {
@@ -3141,7 +3147,9 @@
     font-size: clamp(2.75rem, 6.4vw, 5.5rem);
     font-weight: 700;
     line-height: 0.98;
-    letter-spacing: -0.035em;
+    letter-spacing: -0.045em;
+    text-transform: uppercase;
+    color: #fff;
   }
 
   .hm-hero-line {
@@ -3149,7 +3157,7 @@
     margin-top: 1.5rem;
     font-size: clamp(1rem, 1.3vw, 1.125rem);
     line-height: 1.5;
-    color: rgb(var(--fg));
+    color: rgb(255 255 255 / 0.8);
   }
 
   .hm-hero-cta {
@@ -3159,16 +3167,19 @@
     margin-top: 2rem;
     padding: 0.875rem 1.5rem;
     border-radius: 999px;
-    background-color: rgb(var(--lisat-white));
+    background-color: #2e61d3;
     font-family: var(--font-display), system-ui, sans-serif;
     font-size: 0.9375rem;
     font-weight: 500;
-    color: rgb(var(--lisat-blue-deep));
-    transition: background-color 0.3s ease;
+    color: #fff;
+    transition:
+      background-color 0.3s ease,
+      color 0.3s ease;
   }
 
   .hm-hero-cta:hover {
-    background-color: rgb(var(--lisat-ice));
+    background-color: #eaf1fb;
+    color: #2e61d3;
   }
 
   .hm-hero-cta svg {
@@ -3179,31 +3190,355 @@
     transform: translateX(4px);
   }
 
-  .hm-hero-tag {
-    position: absolute;
-    right: max(var(--gutter), calc((100% - 80rem) / 2 + var(--gutter)));
-    bottom: 5.5rem;
-    display: none;
-    font-family: var(--font-display), system-ui, sans-serif;
-    font-size: 0.6875rem;
-    line-height: 1.7;
-    letter-spacing: 0.18em;
-    text-align: right;
-    text-transform: uppercase;
-    color: rgb(var(--fg-muted));
-  }
-
   @media (min-width: 768px) {
     .hm-hero {
       padding-block: calc(var(--header-height) + 4rem) 8.5rem;
     }
+  }
 
-    .hm-hero-tag {
+  /* ---- Shared ---- */
+  /* Section titles, set as the "Our teams" title on About Us, in night blue;
+     their key words are #2E61D3 (`.ed-title-blue.hm-key` below). */
+  .ed-title:is(.hm-title-sm, .hm-title-md) {
+    font-weight: 700;
+    letter-spacing: -0.045em;
+    color: rgb(var(--lisat-midnight));
+  }
+
+  /* Section labels (.section-label) in the About Us blue for a light surface.
+     Two classes, so it outranks the text-accent utility that SectionIndex
+     carries. */
+  .section-label.hm-label {
+    color: #2e61d3;
+  }
+
+  /* ---- Title motion ----
+     Each title line rises out of its own mask (the site's enter-up), one
+     after another; key words follow 150ms later. Labels fade up first; text
+     and links fade in 200ms after the title's last line. Only transform and opacity move.
+
+     A section plays when HomeReveal marks its
+     block data-hm="shown" and holds at "pending" until then. Without
+     JavaScript, or with reduced motion, there is no pending state and
+     everything is simply in place. */
+  .hm-mask {
+    display: block;
+    overflow: hidden;
+    margin-bottom: -0.12em;
+  }
+
+  .hm-line {
+    display: block;
+    padding-bottom: 0.2em;
+  }
+
+  /* `ed-title-blue` is a gradient on other pages; here key words are solid. */
+  .ed-title-blue.hm-key {
+    display: inline-block;
+    background: none;
+    color: #2e61d3;
+  }
+
+  @keyframes hm-fade {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  /* The homepage entrance: 24px up, fading in. */
+  @keyframes hm-rise {
+    from {
+      opacity: 0;
+      transform: translateY(24px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  [data-hm='shown'] .hm-line {
+    animation: enter-up 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    animation-delay: calc(100ms + var(--i, 0) * 90ms);
+  }
+
+  [data-hm='shown'] .hm-key {
+    animation: enter-up 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    animation-delay: calc(250ms + var(--i, 0) * 90ms);
+  }
+
+  [data-hm='shown'] .hm-rise {
+    animation: hm-rise 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+
+  [data-hm='shown'] .hm-fade {
+    animation: hm-fade 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    animation-delay: var(--hm-text, 300ms);
+  }
+
+  [data-hm='pending'] :is(.hm-line, .hm-key) {
+    transform: translateY(110%);
+  }
+
+  [data-hm='pending'] :is(.hm-rise, .hm-fade) {
+    opacity: 0;
+  }
+
+  /* ---- Hero motion ----
+     Scroll and pointer are driven by HomeHero and its parts (framer-motion);
+     what they need is here. */
+  .hm-hero-frame,
+  .hm-hero-shade {
+    position: absolute;
+    inset: 0;
+  }
+
+  .hm-hero-frame {
+    will-change: transform, clip-path;
+  }
+
+  /* Larger than its frame by the 8px it can drift. */
+  .hm-hero-drift {
+    position: absolute;
+    inset: -8px;
+    will-change: transform;
+  }
+
+  .hm-hero-shade {
+    background-color: rgb(var(--lisat-midnight));
+  }
+
+  .hm-sheet {
+    z-index: 1;
+    box-shadow: 0 -1rem 2.5rem -1rem rgb(var(--lisat-midnight) / 0.5);
+  }
+
+  /* ---- The hero's opening scene (HomeHero, HomeHeroTitle) ----
+     As written here, the hero is at its end: photograph, title, text. The
+     scene in front of it only exists where a script can play it and motion is
+     welcome: the hero then stays pinned for one more screen of scroll (its
+     bottom margin), and the script moves the opacities below from their first
+     values, given here, to 1. */
+  .hm-hero-heading {
+    position: relative;
+    margin-top: 1.25rem;
+  }
+
+  .hm-hero-title {
+    position: relative;
+  }
+
+  .hm-hero-first {
+    display: block;
+  }
+
+  .hm-cover,
+  .hm-hero-sky {
+    display: none;
+  }
+
+  @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+    .hm-hero {
+      min-height: 100lvh;
+      margin-bottom: 100svh;
+    }
+
+    .hm-cue {
+      bottom: calc(4.5rem + 100lvh - 100svh);
+    }
+
+    /* Under the photograph: the night and the blue light of the Updates cover,
+       here centred on the letters, and the stars over them. */
+    .hm-hero-sky {
+      position: absolute;
+      inset: 0;
+      z-index: -2;
+      display: block;
+      background:
+        radial-gradient(
+          75% 75% at 50% 52%,
+          rgb(46 97 211 / 0.34),
+          rgb(46 97 211 / 0.1) 50%,
+          transparent 75%
+        ),
+        radial-gradient(
+          130% 85% at 50% 0%,
+          rgb(46 97 211 / 0.26),
+          rgb(46 97 211 / 0.07) 50%,
+          transparent 80%
+        );
+    }
+
+    .hm-hero-photo {
+      animation: hm-photo 6s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+      opacity: var(--hm-photo, 0);
+    }
+
+    .hm-hero-veil {
+      opacity: var(--hm-dim, 0);
+    }
+
+    .hm-hero-first {
+      opacity: var(--hm-first, 1);
+    }
+
+    .hm-hero-second {
+      opacity: var(--hm-title, 0);
+    }
+
+    .hm-hero-late {
+      opacity: var(--hm-late, 0);
+    }
+
+    /* Not to be pressed before it can be seen. */
+    .hm-hero:not([data-open]) .hm-hero-cta {
+      pointer-events: none;
+    }
+
+    .hm-cover {
+      position: absolute;
+      /* Where the title's second line starts. */
+      top: calc(0.98 * clamp(2.75rem, 6.4vw, 5.5rem));
+      left: 0;
+      display: block;
+      overflow: visible;
+      pointer-events: none;
+      /* As wide as the column, on one line. */
+      font-family: var(--font-display), system-ui, sans-serif;
+      font-weight: 700;
+      letter-spacing: -0.045em;
+      font-size: calc((min(100vw, 80rem) - 2 * var(--gutter)) / 8.3);
+      opacity: var(--hm-cover, 1);
+    }
+
+    .hm-cover-fill {
+      fill: rgb(var(--lisat-midnight));
+    }
+
+    .hm-cover-edge {
+      fill: none;
+      stroke: #2e61d3;
+      stroke-width: 3px;
+      opacity: var(--hm-edge, 1);
+    }
+
+    .hm-cover-tall {
+      display: none;
+    }
+  }
+
+  @media (max-width: 767px) and (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+    .hm-hero {
+      margin-bottom: 60svh;
+    }
+
+    /* A word to a line. */
+    .hm-cover {
+      font-size: calc((100vw - 2 * var(--gutter)) / 5.6);
+    }
+
+    .hm-cover-wide {
+      display: none;
+    }
+
+    .hm-cover-tall {
       display: block;
     }
   }
 
-  /* ---- Shared ---- */
+  @keyframes hm-photo {
+    from {
+      transform: scale(1.1);
+    }
+  }
+
+  /* The two phrases under the title, as a small label. */
+  .hm-hero-tags {
+    margin-top: 1.5rem;
+    font-family: var(--font-display), system-ui, sans-serif;
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1.7;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: rgb(255 255 255 / 0.8);
+  }
+
+  /* Scroll cue: a thin blue line running down a faint track. The wrapper's
+     opacity is tied to scroll (HomeScrollCue). */
+  .hm-cue {
+    position: absolute;
+    left: calc(50% - 0.5px);
+    bottom: 4.5rem;
+    pointer-events: none;
+  }
+
+  .hm-cue-track {
+    display: block;
+    width: 1px;
+    height: 3rem;
+    overflow: hidden;
+    background-color: rgb(255 255 255 / 0.2);
+  }
+
+  .hm-cue-line {
+    display: block;
+    width: 100%;
+    height: 45%;
+    background-color: #2e61d3;
+    animation: hm-cue 1.8s cubic-bezier(0.2, 0.7, 0.2, 1) infinite;
+  }
+
+  @keyframes hm-cue {
+    from {
+      transform: translateY(-100%);
+    }
+    to {
+      transform: translateY(230%);
+    }
+  }
+
+  /* Reading progress, along the foot of the compact header and over its own
+     1px line (the header is z-50). Shows once the header has shrunk. */
+  .hm-progress {
+    position: fixed;
+    top: calc(var(--nav-height) - 1px);
+    left: 0;
+    right: 0;
+    z-index: 51;
+    height: 2px;
+    background-color: #2e61d3;
+    transform-origin: left center;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s ease;
+  }
+
+  .hm-progress[data-on] {
+    opacity: 1;
+    transition-delay: 0.4s;
+  }
+
+  /* Nothing loops behind the panel once it covers the hero. */
+  .hm-hero[data-covered] .hm-cue-line {
+    animation-play-state: paused;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hm-hero {
+      position: relative;
+      top: auto;
+    }
+
+    .hm-cue-line,
+    [data-hm] :is(.hm-line, .hm-key, .hm-rise, .hm-fade) {
+      animation: none;
+    }
+  }
+
   .ed-title.hm-title-sm {
     font-size: clamp(1.75rem, 2.5vw, 2.375rem);
   }
@@ -3219,12 +3554,7 @@
     font-family: var(--font-display), system-ui, sans-serif;
     font-size: 0.9375rem;
     font-weight: 500;
-    color: rgb(var(--accent));
-    transition: color 0.3s ease;
-  }
-
-  .hm-link:hover {
-    color: rgb(var(--fg));
+    color: #2e61d3;
   }
 
   .hm-link svg {
@@ -3235,292 +3565,328 @@
     transform: translateX(4px);
   }
 
-  .hm-go {
+  /* ---- 02 and 03: windows onto the work (SplitPanels) ----
+     Side by side, 16px apart, each a link, on night blue. As written here,
+     the photographs and their text are there; where a script runs and motion
+     is welcome, they rise in once (`data-enter`, then `data-seen`). Nothing
+     moves under the pointer: only the title turns blue. */
+  .hm-split {
+    container-type: inline-size;
+    margin-top: 2.5rem;
+  }
+
+  .hm-split-row {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .hm-split-panel {
+    position: relative;
+    height: max(55svh, 20rem);
+  }
+
+  .hm-split-link {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    background-color: rgb(var(--lisat-midnight));
+  }
+
+  .hm-split-link:focus-visible {
+    outline-offset: -4px;
+  }
+
+  .hm-split-photo {
+    position: absolute;
+    inset: 0;
+  }
+
+  /* Centred, a little wider than the window and a little larger, as framed
+     before; it no longer moves. */
+  .hm-split-image {
+    position: absolute;
+    inset-block: 0;
+    left: 50%;
+    width: 100%;
+    transform: translate(-50%, 0) scale(1.06);
+  }
+
+  .hm-split-image img {
+    object-fit: cover;
+  }
+
+  /* Night blue under the text: the lower third, or as much as the text needs. */
+  .hm-split-foot {
+    position: absolute;
+    inset: auto 0 0;
+    display: flex;
+    min-height: 34%;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: flex-end;
+    gap: 1rem;
+    padding: 2.5rem 1.25rem 1.25rem;
+    background: linear-gradient(
+      to top,
+      rgb(var(--lisat-midnight) / 0.92),
+      rgb(var(--lisat-midnight) / 0.72) 60%,
+      rgb(var(--lisat-midnight) / 0)
+    );
+    color: #fff;
+  }
+
+  .hm-split-text {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.5rem;
+  }
+
+  .hm-split-name,
+  .hm-split-title,
+  .hm-split-date {
+    font-family: var(--font-display), system-ui, sans-serif;
+  }
+
+  /* As the section titles (.ed-title.hm-title-md). */
+  .hm-split-name {
+    font-size: clamp(2rem, 3.8vw, 3.25rem);
+    font-weight: 700;
+    line-height: 0.98;
+    letter-spacing: -0.045em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  .hm-split-title {
+    font-size: clamp(1.0625rem, 1.5vw, 1.25rem);
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+
+  .hm-split-line {
+    font-size: 0.9375rem;
+    line-height: 1.4;
+    text-wrap: balance;
+    color: rgb(255 255 255 / 0.85);
+  }
+
+  .hm-split-date {
+    padding: 0.25rem 0.625rem;
+    border-radius: 999px;
+    background-color: #eaf1fb;
+    font-size: 0.6875rem;
+    font-weight: 600;
+    line-height: 1.4;
+    white-space: nowrap;
+    color: #2e61d3;
+  }
+
+  .hm-split-arrow {
     display: grid;
     flex-shrink: 0;
     place-items: center;
     width: 2.25rem;
     height: 2.25rem;
-    border: 1px solid rgb(var(--lisat-blue-soft) / 0.8);
+    border: 1px solid #2e61d3;
     border-radius: 999px;
-    color: rgb(var(--lisat-blue));
-    transition:
-      transform 0.4s cubic-bezier(0.16, 1, 0.3, 1),
-      background-color 0.3s ease;
+    background-color: #2e61d3;
   }
 
-  .group:hover .hm-go {
-    transform: translateX(3px);
-  }
-
-  .hm-go--light {
-    position: absolute;
-    right: 1.25rem;
-    bottom: 1.25rem;
-    border-color: rgb(var(--lisat-white) / 0.7);
-    color: rgb(var(--lisat-white));
-  }
-
-  .group:hover .hm-go--light {
-    background-color: rgb(var(--lisat-white) / 0.12);
-  }
-
-  /* A label column and a content column, for chapters 02 and 03. */
-  .hm-split {
-    display: grid;
-    gap: 2rem;
-  }
-
-  @media (min-width: 1024px) {
-    .hm-split {
-      grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
-      column-gap: 2.5rem;
-    }
-  }
-
-  /* ---- 01 The mission ---- */
-  .hm-mission {
-    display: grid;
-    gap: 2.5rem;
-    align-items: center;
-  }
-
-  .hm-craft {
-    position: relative;
-  }
-
-  .hm-craft-orbit {
-    position: absolute;
-    inset: -1rem -2rem;
-    width: calc(100% + 4rem);
-    height: calc(100% + 2rem);
-  }
-
-  /* The render sits on white; multiplied, it sits on the page. */
-  .hm-craft-img {
-    position: relative;
-    width: 100%;
-    height: auto;
-    mix-blend-mode: multiply;
-  }
-
-  /* Under the render rather than over it: the antennas reach the edges. */
-  .hm-craft-label {
-    position: relative;
-    margin-top: 0.5rem;
-    text-align: right;
-    font-family: var(--font-display), system-ui, sans-serif;
-    font-size: 0.6875rem;
-    line-height: 1.7;
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
-    color: rgb(var(--accent));
-  }
-
-  .hm-figures {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    margin-top: 3rem;
-    border-block: 1px solid var(--rule);
-  }
-
-  .hm-figure {
+  .hm-split-dots {
     display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 0.625rem;
-    padding: 1.5rem 0.75rem;
-    text-align: center;
-  }
-
-  .hm-figure:nth-child(odd) {
-    border-right: 1px solid var(--rule);
-  }
-
-  .hm-figure:nth-child(n + 3) {
-    border-top: 1px solid var(--rule);
-  }
-
-  .hm-figure-value {
-    font-family: var(--font-display), system-ui, sans-serif;
-    font-size: clamp(1.5rem, 2.8vw, 2.25rem);
-    font-weight: 700;
-    letter-spacing: -0.03em;
-    color: rgb(var(--fg));
-  }
-
-  .hm-figure-label {
-    font-family: var(--font-display), system-ui, sans-serif;
-    font-size: 0.6875rem;
-    letter-spacing: 0.18em;
-    text-transform: uppercase;
-    color: rgb(var(--fg-muted));
-  }
-
-  @media (min-width: 1024px) {
-    .hm-mission {
-      grid-template-columns: minmax(0, 6fr) minmax(0, 6fr);
-      column-gap: 3rem;
-    }
-
-    .hm-figures {
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      margin-top: 3.5rem;
-    }
-
-    .hm-figure:nth-child(odd) {
-      border-right: 0;
-    }
-
-    .hm-figure:nth-child(n + 3) {
-      border-top: 0;
-    }
-
-    .hm-figure + .hm-figure {
-      border-left: 1px solid var(--rule);
-    }
-  }
-
-  /* ---- 02 The ways further in ---- */
-  .hm-routes {
-    display: grid;
-    gap: 1rem;
-  }
-
-  .hm-route {
-    position: relative;
-    display: block;
-    overflow: hidden;
-    aspect-ratio: 5 / 4;
-    border-radius: 1.5rem;
-    background-color: rgb(var(--lisat-navy));
-  }
-
-  .hm-route-img {
-    object-fit: cover;
-    transition: transform 0.9s cubic-bezier(0.16, 1, 0.3, 1);
-  }
-
-  .hm-route:hover .hm-route-img {
-    transform: scale(1.04);
-  }
-
-  .hm-route-shade {
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(
-      to top,
-      rgb(var(--lisat-midnight) / 0.88) 0%,
-      rgb(var(--lisat-midnight) / 0.35) 50%,
-      transparent 75%
-    );
-  }
-
-  .hm-route-body {
-    position: absolute;
-    left: 1.25rem;
-    right: 4.25rem;
-    bottom: 1.25rem;
-    display: flex;
-    flex-direction: column;
-    color: rgb(var(--lisat-white));
-  }
-
-  .hm-route-num {
-    font-family: var(--font-display), system-ui, sans-serif;
-    font-size: 0.75rem;
-    letter-spacing: 0.1em;
-    color: rgb(var(--lisat-blue-soft));
-  }
-
-  .hm-route-title {
-    margin-top: 0.375rem;
-    font-family: var(--font-display), system-ui, sans-serif;
-    font-size: 1.25rem;
-    font-weight: 800;
-    letter-spacing: -0.02em;
-    text-transform: uppercase;
-  }
-
-  .hm-route-line {
-    margin-top: 0.25rem;
-    font-size: 0.8125rem;
-    line-height: 1.4;
-    color: rgb(var(--lisat-white) / 0.85);
-  }
-
-  @media (min-width: 640px) {
-    .hm-routes {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-
-    .hm-route {
-      aspect-ratio: 4 / 5;
-    }
-  }
-
-  @media (min-width: 1024px) {
-    .hm-route {
-      aspect-ratio: 5 / 4;
-    }
-  }
-
-  /* ---- 03 Latest ---- */
-  .hm-news {
-    display: grid;
-    gap: 2rem;
-  }
-
-  .hm-news-item {
-    display: block;
-  }
-
-  .hm-news-photo {
-    position: relative;
-    display: block;
-    overflow: hidden;
-    aspect-ratio: 16 / 10;
-    border-radius: 1rem;
-    background-color: rgb(var(--lisat-ice));
-  }
-
-  .hm-news-date {
-    display: block;
-    margin-top: 1rem;
-    font-family: var(--font-display), system-ui, sans-serif;
-    font-size: 0.6875rem;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    color: rgb(var(--fg-faint));
-  }
-
-  .hm-news-row {
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: 1rem;
+    justify-content: center;
     margin-top: 0.5rem;
   }
 
-  .hm-news-title {
-    font-family: var(--font-display), system-ui, sans-serif;
-    font-size: 1rem;
-    font-weight: 600;
-    line-height: 1.35;
-    letter-spacing: -0.015em;
-    color: rgb(var(--fg));
-    transition: color 0.3s ease;
+  .hm-split-dots button {
+    display: grid;
+    place-items: center;
+    width: 2rem;
+    height: 2.75rem;
   }
 
-  .hm-news-item:hover .hm-news-title {
-    color: rgb(var(--accent));
+  .hm-split-dots button::before {
+    content: '';
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 999px;
+    background-color: #2e61d3;
+    opacity: 0.3;
+    transition: opacity 0.3s ease;
   }
 
-  @media (min-width: 640px) {
-    .hm-news {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 1.5rem;
+  .hm-split-dots button[aria-current]::before {
+    opacity: 1;
+  }
+
+  /* Below a laptop, the news is a carousel: each window 85% wide on a phone,
+     60% on a tablet. */
+  @media (max-width: 1023px) {
+    [data-phone='carousel'] .hm-split-row {
+      flex-direction: row;
+      overflow: auto hidden;
+      scroll-snap-type: x mandatory;
+      scrollbar-width: none;
     }
+
+    [data-phone='carousel'] .hm-split-row::-webkit-scrollbar {
+      display: none;
+    }
+
+    [data-phone='carousel'] .hm-split-panel {
+      flex: 0 0 85%;
+      scroll-snap-align: start;
+    }
+
+    [data-phone='carousel'] .hm-split-panel:last-child {
+      scroll-snap-align: end;
+    }
+  }
+
+  @media (min-width: 768px) and (max-width: 1023px) {
+    [data-phone='carousel'] .hm-split-panel {
+      flex-basis: 60%;
+      height: max(50svh, 20rem);
+    }
+  }
+
+  /* Side by side: from a tablet up, or from a laptop up for the news. */
+  @media (min-width: 768px) {
+    .hm-split[data-phone='stack'] {
+      /* The narrowest and the widest a window gets: when another, or it, is
+         the one under the pointer. */
+      --room: calc(100cqw - (var(--count) - 1) * 1rem);
+      --narrowest: calc(var(--room) / (var(--count) + 0.35));
+      --widest: calc(var(--room) * 1.35 / (var(--count) + 0.35));
+    }
+
+    [data-phone='stack'] .hm-split-row {
+      flex-direction: row;
+      overflow: visible;
+    }
+
+    [data-phone='stack'] .hm-split-panel {
+      flex: 1 1 0;
+      min-width: 0;
+    }
+
+    [data-phone='stack'][data-height='tall'] .hm-split-panel {
+      height: max(60svh, 24rem);
+    }
+
+    [data-phone='stack'][data-height='short'] .hm-split-panel {
+      height: max(50svh, 20rem);
+    }
+
+    [data-phone='stack'] .hm-split-image {
+      width: var(--widest);
+    }
+
+    [data-phone='stack'] .hm-split-foot {
+      padding-inline: 1.5rem;
+      padding-bottom: 1.5rem;
+    }
+
+    [data-phone='stack'] .hm-split-text {
+      width: calc(var(--narrowest) - 3rem);
+    }
+
+    [data-phone='stack'] .hm-split-dots {
+      display: none;
+    }
+  }
+
+  @media (min-width: 768px) and (hover: hover) {
+    [data-phone='stack'] .hm-split-arrow {
+      border-color: rgb(255 255 255 / 0.7);
+      background-color: transparent;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .hm-split[data-phone='carousel'] {
+      /* The narrowest and the widest a window gets: when another, or it, is
+         the one under the pointer. */
+      --room: calc(100cqw - (var(--count) - 1) * 1rem);
+      --narrowest: calc(var(--room) / (var(--count) + 0.35));
+      --widest: calc(var(--room) * 1.35 / (var(--count) + 0.35));
+    }
+
+    [data-phone='carousel'] .hm-split-row {
+      flex-direction: row;
+      overflow: visible;
+    }
+
+    [data-phone='carousel'] .hm-split-panel {
+      flex: 1 1 0;
+      min-width: 0;
+    }
+
+    [data-phone='carousel'][data-height='tall'] .hm-split-panel {
+      height: max(60svh, 24rem);
+    }
+
+    [data-phone='carousel'][data-height='short'] .hm-split-panel {
+      height: max(50svh, 20rem);
+    }
+
+    [data-phone='carousel'] .hm-split-image {
+      width: var(--widest);
+    }
+
+    [data-phone='carousel'] .hm-split-foot {
+      padding-inline: 1.5rem;
+      padding-bottom: 1.5rem;
+    }
+
+    [data-phone='carousel'] .hm-split-text {
+      width: calc(var(--narrowest) - 3rem);
+    }
+
+    [data-phone='carousel'] .hm-split-dots {
+      display: none;
+    }
+  }
+
+  @media (min-width: 1024px) and (hover: hover) {
+    [data-phone='carousel'] .hm-split-arrow {
+      border-color: rgb(255 255 255 / 0.7);
+      background-color: transparent;
+    }
+  }
+
+  /* Under the pointer or the keyboard's focus, only the title turns blue. */
+  .hm-split-link :is(.hm-split-name, .hm-split-title) {
+    transition: color 0.2s ease;
+  }
+
+  .hm-split-link:is(:hover, :focus-visible) :is(.hm-split-name, .hm-split-title) {
+    color: #2e61d3;
+  }
+
+  /* Coming in, once: each window rises 16px into view, 80ms after the one
+     before it. Only once the script runs (data-enter), so that without it,
+     or with reduced motion, they are simply there. */
+  @media (prefers-reduced-motion: no-preference) {
+    [data-enter]:not([data-seen]) .hm-split-panel {
+      opacity: 0;
+      transform: translateY(16px);
+    }
+
+    [data-enter][data-seen] .hm-split-panel {
+      transition:
+        opacity 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) calc(var(--i) * 80ms),
+        transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) calc(var(--i) * 80ms);
+    }
+  }
+
+  /* "All updates" next to the news: no movement under the pointer here. */
+  .hm-link.hm-link-still:hover svg {
+    transform: none;
   }
 
   /* ---- 04 Partners: a strip of marks ---- */

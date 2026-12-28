@@ -148,7 +148,7 @@ export function MissionJourney() {
     <Section tone="void" spacing="none" id="journey" clip={false} className="pb-24 pt-0 md:pb-32">
       <Container wide className="pb-0 pt-24 md:pt-32">
         <div className="max-w-2xl">
-          <SectionIndex index="03" label="Journey" />
+          <SectionIndex label="Journey" />
           <h2 className="mt-9 text-display-md">From an idea to orbit.</h2>
         </div>
       </Container>

@@ -10,7 +10,7 @@ export default function NotFound() {
         opacity={0.35}
       />
       <Container wide className="relative py-20">
-        <p className="eyebrow text-accent">Error 404</p>
+        <p className="section-label text-accent">Error 404</p>
         <h1 className="mt-6 max-w-[16ch] text-[clamp(2.25rem,6vw,4.5rem)] font-semibold leading-[0.98] tracking-tightest">
           Signal lost.
         </h1>

@@ -75,7 +75,7 @@ export function CtaBand({
           ) : null}
 
           <div className="relative max-w-3xl">
-          {eyebrow ? <p className="eyebrow text-accent">{eyebrow}</p> : null}
+          {eyebrow ? <p className="section-label text-accent">{eyebrow}</p> : null}
           <h2 className="mt-5 text-display-sm">
             {title}
           </h2>
