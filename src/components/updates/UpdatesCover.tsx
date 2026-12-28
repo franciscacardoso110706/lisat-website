@@ -24,10 +24,14 @@ import type { CSSProperties, PointerEvent } from 'react'
  * whenever the news does: the page hands in the latest updates and this
  * component only draws them.
  *
- * The arrows and the dots turn the cube, and on a touch screen a swipe does:
- * sideways round the four sides, up or down to the bottom and top faces. On a
- * touch screen it also turns by itself until someone uses it. The mouse does
- * not move it. The cube is seen slightly from above and the side, and every
+ * The arrows and the dots turn the cube. So does the mouse: over the cube it
+ * follows the pointer, turning right as the mouse moves right and left as it
+ * moves left, and rolling over to show its bottom face as the mouse goes down
+ * (its top as it goes up). When the mouse leaves it settles on the nearest
+ * face. On a
+ * touch screen a finger drags it the same way, and up or down towards the
+ * bottom and top faces. On a touch screen it also turns by itself until someone
+ * uses it. The cube is seen slightly from above and the side, and every
  * face is shaded by how far it turns away from the viewer, so it reads as a
  * solid.
  */
@@ -53,6 +57,27 @@ const RING = 4
 const SIDE_STEP = 360 / RING
 
 type Place = 'side' | 'top' | 'bottom'
+
+/** How far the cube turns, in degrees, for each pixel the hand drags it. */
+const DRAG = 0.4
+/** How far the hand moves before a press becomes a drag (and not a click). */
+const DRAG_START = 6
+/** With the mouse: degrees of turn per pixel sideways (a face every 180px). */
+const HOVER_TURN = 0.5
+/** The tilt past which the cube settles on its bottom face, or its top. */
+const SHOW_BOTTOM = 15
+const SHOW_TOP = -50
+
+/** The turn and tilt the cube rests at for a given face. Looking at the top or
+ *  bottom, it also turns the nearest way round so that face reads upright (a
+ *  little off square, to stay in three dimensions). */
+function aim(index: number, tip: number): [number, number] {
+  const round = BASE_YAW - index * SIDE_STEP
+  return [
+    tip === 0 ? round : Math.round(round / 360) * 360 - 12,
+    tip === 0 ? BASE_PITCH : tip === 1 ? TOP_PITCH : -TOP_PITCH,
+  ]
+}
 
 /** One face. It is darker the further it turns away from the viewer. */
 function Face({
@@ -147,7 +172,21 @@ export function UpdatesCover({ faces }: { faces: CoverFace[] }) {
   // 0: round the sides, 1: looking at the top, -1: looking at the bottom.
   const [tip, setTip] = useState(0)
   const turns = ((index % RING) + RING) % RING
-  const swipeFrom = useRef<{ x: number; y: number } | null>(null)
+  // The drag in progress: where it started, the cube's turn and tilt then,
+  // and which way it is going once the hand has moved far enough to tell.
+  const drag = useRef<{
+    id: number
+    x: number
+    y: number
+    yaw: number
+    pitch: number
+    axis: 'x' | 'y' | null
+  } | null>(null)
+  // Set when a drag ends, so the release does not also open the story.
+  const dragged = useRef(false)
+  // The mouse over the cube: where it came in, and the cube's turn then. While
+  // it is there the cube follows it, not the resting position.
+  const hover = useRef<{ x: number; yaw: number } | null>(null)
   // On a touch screen the cube turns by itself until someone uses it. (On a
   // mouse it never does, so this flag is simply unused.)
   const [auto, setAuto] = useState(true)
@@ -160,13 +199,12 @@ export function UpdatesCover({ faces }: { faces: CoverFace[] }) {
   const pitch = useSpring(pitchTarget, { stiffness: 70, damping: 16, mass: 0.9 })
   useEffect(() => {
     // Never square on: the top and bottom are shown from a corner, so the
-    // cube always reads as a solid.
-    // Looking at the top or bottom, the cube also turns the nearest way round
-    // so that the picture on that face reads upright (a little off square, to
-    // stay in three dimensions).
-    const round = BASE_YAW - index * SIDE_STEP
-    yawTarget.set(tip === 0 ? round : Math.round(round / 360) * 360 - 12)
-    pitchTarget.set(tip === 0 ? BASE_PITCH : tip === 1 ? TOP_PITCH : -TOP_PITCH)
+    // cube always reads as a solid. While the mouse is turning it, it is left
+    // where the mouse puts it.
+    if (hover.current) return
+    const [y, p] = aim(index, tip)
+    yawTarget.set(y)
+    pitchTarget.set(p)
   }, [index, tip, yawTarget, pitchTarget])
 
   useEffect(() => {
@@ -195,19 +233,109 @@ export function UpdatesCover({ faces }: { faces: CoverFace[] }) {
     setTip((t) => Math.max(-1, Math.min(1, t + by)))
   }
 
-  /** A swipe on the cube drags it: sideways round the sides, up to bring the
-   *  bottom round, down to bring the top. */
-  const onSwipeEnd = (e: PointerEvent) => {
-    const from = swipeFrom.current
-    swipeFrom.current = null
-    if (!from) return
-    const dx = e.clientX - from.x
-    const dy = e.clientY - from.y
-    if (Math.abs(dx) >= Math.abs(dy)) {
-      if (Math.abs(dx) > 40) side(dx < 0 ? 1 : -1)
-    } else if (Math.abs(dy) > 40) {
-      upDown(dy < 0 ? -1 : 1)
+  /** The face nearest to the viewer for a given turn of the cube, and the
+   *  resting turn nearest to it. */
+  const faceAt = (y: number) => Math.round(-y / SIDE_STEP)
+  const restAt = (y: number) => Math.round((BASE_YAW - y) / SIDE_STEP)
+
+  /** Which way a tilt shows: the bottom (-1), the top (1) or the sides (0). */
+  const tipAt = (p: number) => (p >= SHOW_BOTTOM ? -1 : p <= SHOW_TOP ? 1 : 0)
+
+  /** The mouse over the cube turns it with the pointer: right as it moves
+   *  right, left as it moves left. Up and down, it tips the cube by where the
+   *  pointer is: in the middle the cube sits as it rests, towards the bottom
+   *  it rolls over to show its bottom face, towards the top its top face. The
+   *  face that comes round to the front is the one a click opens. */
+  const onHover = (e: PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType !== 'mouse') return
+    if (!hover.current) {
+      setAuto(false)
+      hover.current = { x: e.clientX, yaw: yawTarget.get() }
     }
+    const h = hover.current
+    const box = e.currentTarget.getBoundingClientRect()
+    const down = Math.max(-1, Math.min(1, (e.clientY - (box.top + box.height / 2)) / (box.height / 2)))
+    const y = h.yaw + (e.clientX - h.x) * HOVER_TURN
+    const p = down > 0 ? BASE_PITCH + down * (-TOP_PITCH - BASE_PITCH) : BASE_PITCH + down * (BASE_PITCH - TOP_PITCH)
+    yawTarget.set(y)
+    pitchTarget.set(p)
+    const t = tipAt(p)
+    if (t !== tip) setTip(t)
+    const near = faceAt(y)
+    if (t === 0 && near !== index) setIndex(near)
+  }
+
+  /** The mouse leaves: the cube settles on the face nearest the front, its
+   *  bottom or its top if it was tipped far enough to show them. */
+  const onHoverEnd = (e: PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType !== 'mouse' || !hover.current) return
+    hover.current = null
+    const t = tipAt(pitchTarget.get())
+    const near = t === 0 ? restAt(yawTarget.get()) : index
+    setIndex(near)
+    setTip(t)
+    const [y, p] = aim(near, t)
+    yawTarget.set(y)
+    pitchTarget.set(p)
+  }
+
+  /** A finger on the cube: nothing moves until it does. */
+  const onDragStart = (e: PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType === 'mouse' || e.button !== 0) return
+    dragged.current = false
+    drag.current = {
+      id: e.pointerId,
+      x: e.clientX,
+      y: e.clientY,
+      yaw: yawTarget.get(),
+      pitch: pitchTarget.get(),
+      axis: null,
+    }
+  }
+
+  /** The cube follows the finger, one way at a time: round the sides, or over
+   *  towards the top or bottom (never further than showing them). */
+  const onDragMove = (e: PointerEvent<HTMLDivElement>) => {
+    onHover(e)
+    const d = drag.current
+    if (!d || d.id !== e.pointerId) return
+    const dx = e.clientX - d.x
+    const dy = e.clientY - d.y
+    if (!d.axis) {
+      if (Math.hypot(dx, dy) < DRAG_START) return
+      d.axis = Math.abs(dx) >= Math.abs(dy) ? 'x' : 'y'
+      setAuto(false)
+      e.currentTarget.setPointerCapture(e.pointerId)
+    }
+    if (d.axis === 'x') yawTarget.set(d.yaw + dx * DRAG)
+    else pitchTarget.set(Math.max(TOP_PITCH, Math.min(-TOP_PITCH, d.pitch - dy * DRAG)))
+  }
+
+  /** Letting go: the cube settles on the face nearest to where it was left
+   *  (a short flick is enough to move on by one). */
+  const onDragEnd = (e: PointerEvent<HTMLDivElement>) => {
+    const d = drag.current
+    if (!d || d.id !== e.pointerId) return
+    drag.current = null
+    if (!d.axis) return
+    dragged.current = true
+    let nextIndex = index
+    let nextTip = tip
+    if (d.axis === 'x') {
+      const moved = (e.clientX - d.x) * DRAG
+      let steps = -Math.round(moved / SIDE_STEP)
+      if (steps === 0 && Math.abs(moved) > 16) steps = moved < 0 ? 1 : -1
+      if (tip !== 0) nextTip = 0
+      else nextIndex = index + steps
+    } else {
+      const moved = (e.clientY - d.y) * DRAG
+      if (Math.abs(moved) > 16) nextTip = Math.max(-1, Math.min(1, tip + (moved > 0 ? 1 : -1)))
+    }
+    setIndex(nextIndex)
+    setTip(nextTip)
+    const [y, p] = aim(nextIndex, nextTip)
+    yawTarget.set(y)
+    pitchTarget.set(p)
   }
 
   /** The dots, in order: the four sides, the top, the bottom. */
@@ -272,16 +400,24 @@ export function UpdatesCover({ faces }: { faces: CoverFace[] }) {
               className="flex flex-col items-center justify-center translate-y-8 [--cube:12rem] sm:[--cube:14rem] lg:[--cube:16.5rem]"
             >
               <div
-                className="relative -m-12 p-12 [perspective:1100px]"
-                // The padding makes the touch area as big as the cube looks, tipped
-                // and turning. Swipes in any direction belong to the cube, not the page.
+                className="relative -m-12 select-none p-12 [perspective:1100px]"
+                // The padding makes the area that turns the cube as big as the cube
+                // looks, tipped and turning. On a touch screen, drags in any
+                // direction belong to the cube, not the page.
                 style={{ touchAction: 'none' }}
-                onPointerDown={(e) => {
-                  if (e.pointerType !== 'mouse')
-                    swipeFrom.current = { x: e.clientX, y: e.clientY }
+                onPointerDown={onDragStart}
+                onPointerMove={onDragMove}
+                onPointerUp={onDragEnd}
+                onPointerCancel={onDragEnd}
+                onPointerLeave={onHoverEnd}
+                onDragStart={(e) => e.preventDefault()}
+                onClickCapture={(e) => {
+                  if (dragged.current) {
+                    e.preventDefault()
+                    e.stopPropagation()
+                    dragged.current = false
+                  }
                 }}
-                onPointerUp={onSwipeEnd}
-                onPointerCancel={() => (swipeFrom.current = null)}
               >
                 {/* A soft shadow on the "floor" under the cube. */}
                 <span
