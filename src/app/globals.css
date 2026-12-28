@@ -2573,152 +2573,6 @@
     }
   }
 
-  /* ---- Video: words on one side, the frame on the other ---- */
-  .dp-video-grid {
-    display: grid;
-    gap: 2rem;
-  }
-
-  @media (min-width: 1024px) {
-    .dp-video-grid {
-      grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
-      column-gap: 3rem;
-      align-items: end;
-    }
-
-    .dp-video-text {
-      padding-bottom: 0.5rem;
-    }
-  }
-
-  .dv {
-    position: relative;
-    overflow: hidden;
-    aspect-ratio: 16 / 9;
-    border-radius: 1.5rem;
-    background-color: rgb(var(--lisat-midnight));
-  }
-
-  .dv-media {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    border: 0;
-    object-fit: cover;
-  }
-
-  .dv-poster {
-    object-fit: cover;
-    transition: transform 1.2s cubic-bezier(0.16, 1, 0.3, 1);
-  }
-
-  .dv--poster:hover .dv-poster {
-    transform: scale(1.03);
-  }
-
-  .dv--empty .dv-poster {
-    filter: blur(6px) saturate(0.7);
-    transform: scale(1.06);
-  }
-
-  .dv-shade {
-    position: absolute;
-    inset: 0;
-    background: radial-gradient(60% 70% at 50% 50%, rgb(var(--lisat-midnight) / 0.35), rgb(var(--lisat-midnight) / 0.65));
-  }
-
-  .dv--empty .dv-shade {
-    background: rgb(var(--lisat-midnight) / 0.62);
-  }
-
-  /* The play control: a solid disc with a slow ring that widens on hover. */
-  .dv-play {
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    display: grid;
-    place-items: center;
-    width: 5.5rem;
-    height: 5.5rem;
-    border-radius: 999px;
-    background-color: rgb(var(--lisat-white));
-    color: rgb(var(--lisat-blue-deep));
-    transform: translate(-50%, -50%);
-    transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
-    cursor: pointer;
-  }
-
-  .dv-play:hover {
-    transform: translate(-50%, -50%) scale(1.06);
-  }
-
-  .dv-play:focus-visible {
-    outline: 2px solid rgb(var(--lisat-white));
-    outline-offset: 6px;
-  }
-
-  .dv-play-icon {
-    width: 1.75rem;
-    height: 1.75rem;
-    margin-left: 0.2rem;
-    fill: currentColor;
-  }
-
-  .dv-play-ring {
-    position: absolute;
-    inset: -0.75rem;
-    border: 1px solid rgb(var(--lisat-white) / 0.45);
-    border-radius: 999px;
-    transition:
-      inset 0.5s cubic-bezier(0.16, 1, 0.3, 1),
-      border-color 0.5s ease;
-  }
-
-  .dv-play:hover .dv-play-ring {
-    inset: -1.25rem;
-    border-color: rgb(var(--lisat-white) / 0.25);
-  }
-
-  .dv-soon {
-    position: absolute;
-    inset: 0;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 1.25rem;
-  }
-
-  .dv-play--idle {
-    position: static;
-    width: 4.5rem;
-    height: 4.5rem;
-    border: 1px solid rgb(var(--lisat-white) / 0.5);
-    background-color: rgb(var(--lisat-white) / 0.08);
-    color: rgb(var(--lisat-white) / 0.85);
-    transform: none;
-    cursor: default;
-  }
-
-  .dv-play--idle:hover {
-    transform: none;
-  }
-
-  .dv-soon p {
-    font-family: var(--font-display), system-ui, sans-serif;
-    font-size: 0.75rem;
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
-    color: rgb(var(--lisat-white) / 0.85);
-  }
-
-  @media (min-width: 768px) {
-    .dv {
-      border-radius: 2rem;
-    }
-  }
-
   /* ---- Team: an even grid of portraits ---- */
   .dp-people {
     display: grid;
@@ -2909,68 +2763,7 @@
     margin-top: 1rem;
   }
 
-  /* The bento: the verified role as its anchor, the first responsibility
-     wide, the rest as tiles. The last tile is given a span by the page
-     (--span-sm, --span-lg) so every row is filled whatever the count. */
-  .dp-bento {
-    display: grid;
-    gap: 1rem;
-    margin-top: 2.5rem;
-  }
-
-  .dp-role {
-    display: flex;
-    flex-direction: column;
-    gap: 1.25rem;
-    padding: 1.75rem;
-    border-radius: 1.5rem;
-  }
-
-  .dp-role-text {
-    font-family: var(--font-display), system-ui, sans-serif;
-    font-size: clamp(1.125rem, 1.6vw, 1.375rem);
-    font-weight: 500;
-    line-height: 1.4;
-    letter-spacing: -0.015em;
-    color: rgb(var(--fg));
-  }
-
-  .dp-role-sub {
-    display: flex;
-    flex-direction: column;
-    gap: 0.5rem;
-    margin-top: auto;
-    padding-top: 1.25rem;
-    border-top: 1px solid var(--rule);
-    font-size: 0.9375rem;
-    line-height: 1.5;
-    color: rgb(var(--fg-muted));
-  }
-
-  .dp-task {
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    gap: 1.5rem;
-    min-height: 8.5rem;
-    padding: 1.5rem;
-    border: 1px solid var(--rule);
-    border-radius: 1.5rem;
-    background-color: rgb(var(--lisat-cloud));
-    transition:
-      border-color 0.3s ease,
-      transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
-  }
-
-  .dp-task:hover {
-    border-color: rgb(var(--lisat-blue-soft) / 0.8);
-  }
-
-  .dp-task--lead {
-    background-color: rgb(var(--lisat-ice));
-    border-color: transparent;
-  }
-
+  /* The number and words inside each responsibility box (`.dp-box`). */
   .dp-task-num {
     font-family: var(--font-display), system-ui, sans-serif;
     font-size: 0.75rem;
@@ -2987,25 +2780,6 @@
     color: rgb(var(--fg));
   }
 
-  .dp-task--lead .dp-task-text {
-    font-size: clamp(1.125rem, 1.6vw, 1.375rem);
-    font-weight: 600;
-  }
-
-  @media (min-width: 640px) {
-    .dp-bento {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-
-    .dp-role {
-      grid-column: 1 / -1;
-    }
-
-    .dp-task {
-      grid-column: span var(--span-sm, 1);
-    }
-  }
-
   @media (min-width: 1024px) {
     /* Render left, words right: the showcase reads as a spread. */
     .dp-sys-hero {
@@ -3017,32 +2791,6 @@
     .dp-sys-media {
       aspect-ratio: 16 / 11;
       border-radius: 2rem;
-    }
-
-    /* Four columns: the role takes two columns and two rows, the first
-       responsibility two columns, the rest one each, the last whatever
-       its row has left. */
-    .dp-bento {
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      grid-auto-flow: dense;
-      gap: 1.25rem;
-      margin-top: 3.5rem;
-    }
-
-    .dp-role {
-      grid-column: span 2;
-      grid-row: span 2;
-      padding: 2rem;
-      border-radius: 2rem;
-    }
-
-    .dp-task {
-      grid-column: span var(--span-lg, 1);
-      min-height: 10rem;
-    }
-
-    .dp-task--lead {
-      grid-column: span 2;
     }
   }
 
@@ -3087,6 +2835,381 @@
 
   .dp-next:hover .dp-next-go {
     transform: translateX(4px);
+  }
+
+  /* ======================================================================
+   * DEPARTMENT PAGE · REDESIGN (`.dp-v2`)
+   *
+   * Every department page takes this on top of the styles above: all type
+   * in Montserrat with heavier, larger titles, light blue glass boxes (the
+   * counts turn over to a darker blue under the pointer), leaning portraits
+   * with a navy shadow, and orbital lines running behind the whole page.
+   * ==================================================================== */
+
+  .dp-v2 {
+    /* One light blue glass for every box, and the navy of the shadows. */
+    --dp-glass: rgb(var(--lisat-blue-soft) / 0.18);
+    --dp-glass-edge: rgb(var(--lisat-blue-soft) / 0.45);
+    --dp-glass-hover: rgb(var(--lisat-blue-soft) / 0.26);
+    --dp-navy-shadow: 18 41 107; /* #12296B */
+    font-family: var(--font-display), system-ui, sans-serif;
+  }
+
+  /* ---- Type: Montserrat throughout, titles heavier and larger ---- */
+  .dp-v2 :is(.dp-title, .ed-title, .dp-count-num) {
+    font-weight: 900;
+  }
+
+  .dp-v2 .dp-title {
+    font-size: clamp(3rem, 8vw, 7.5rem);
+  }
+
+  .dp-v2 .ed-title.dp-h2 {
+    font-size: clamp(2.25rem, 4.2vw, 3.5rem);
+  }
+
+  .dp-v2 :is(.dp-brief-title, .dp-next-name) {
+    font-weight: 800;
+  }
+
+  .dp-v2 .dp-next-name {
+    font-size: clamp(1.625rem, 3vw, 2.5rem);
+  }
+
+  /* ---- About: the title on one line, the counts side by side below ---- */
+  .dp-v2 .dp-about {
+    display: block;
+  }
+
+  /* On wide screens the tagline stays on a single line, sized to fit the
+     longest one ("Assembly, integration and quality assurance."). */
+  @media (min-width: 1024px) {
+    .dp-v2 .dp-about .ed-title.dp-h2 {
+      font-size: min(2.7vw, 2.5rem);
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+    }
+  }
+
+  .dp-v2 .dp-counts {
+    gap: 1rem;
+    margin-top: 2.5rem;
+  }
+
+  @media (min-width: 640px) {
+    .dp-v2 .dp-counts {
+      grid-template-columns: none;
+      grid-auto-columns: minmax(0, 1fr);
+      grid-auto-flow: column;
+      gap: 1.25rem;
+    }
+  }
+
+  /* No boxes and no rule: just the number in blue and its label. */
+  .dp-v2 .dp-count {
+    padding-top: 0;
+    border-top: 0;
+  }
+
+  .dp-v2 .dp-count-num {
+    color: rgb(var(--accent));
+  }
+
+  /* ---- Next department ---- */
+  /* A soft blue shadow behind the name. */
+  .dp-v2 .dp-next-name {
+    text-shadow: 0 6px 18px rgb(var(--lisat-blue) / 0.45);
+  }
+
+  .dp-next-word {
+    display: inline-block;
+    white-space: nowrap;
+  }
+
+  .dp-next-letter {
+    display: inline-block;
+  }
+
+  /* On a click the letters run off toward the arrow, the last ones first,
+     and the arrow goes with them. */
+  .dp-next[data-leaving] .dp-next-letter {
+    animation: dp-next-run 0.26s cubic-bezier(0.55, 0, 0.9, 0.4) both;
+  }
+
+  .dp-next[data-leaving] .dp-next-go {
+    transform: translateX(1.5rem);
+    opacity: 0;
+    transition:
+      transform 0.3s cubic-bezier(0.55, 0, 0.9, 0.4),
+      opacity 0.3s ease;
+  }
+
+  @keyframes dp-next-run {
+    to {
+      transform: translateX(14rem);
+      opacity: 0;
+      filter: blur(2px);
+    }
+  }
+
+  /* ---- The surface below the cover, with the orbital lines ---- */
+  /* One tile, repeated down the page; its lines leave the bottom where
+     they enter the top, so they never break between sections. */
+  .dp-orbits {
+    position: relative;
+    overflow: hidden;
+    background-color: rgb(var(--lisat-white));
+    background-image: url('/images/departments/orbit-lines.svg');
+    background-repeat: repeat-y;
+    background-position: center top;
+    background-size: max(100%, 960px) auto;
+  }
+
+  /* Its own stacking context, so the satellite below can sit behind the
+     text and still in front of the orbital lines. */
+  .dp-orbits {
+    isolation: isolate;
+  }
+
+  /* ---- The satellite that follows the reader down the page ---- */
+  /* A column in the left margin, the height of everything below the cover.
+     Where the window is wide enough it sits just outside the content; on
+     narrower screens it takes the gutter and passes behind the text. */
+  .dp-sat-layer {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: max(0px, calc((100% - 80rem) / 2 + var(--gutter) - 6.5rem));
+    z-index: -1;
+    width: 4rem;
+    pointer-events: none;
+  }
+
+  .dp-sat {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 2.5rem;
+    will-change: transform;
+    /* A light navy shadow behind the cube, falling to the left like the
+       portraits'. */
+    filter: drop-shadow(-5px 7px 7px rgb(18 41 107 / 0.35));
+  }
+
+  .dp-sat img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  /* The trail: a fine dashed blue line, shown only as far as the satellite
+     has come, and fading out just behind it. */
+  .dp-sat-trail {
+    position: absolute;
+    inset: 0 0 auto;
+    overflow: hidden;
+    -webkit-mask-image: linear-gradient(to top, transparent, #000 6rem);
+    mask-image: linear-gradient(to top, transparent, #000 6rem);
+  }
+
+  .dp-sat-trail svg {
+    display: block;
+    width: 100%;
+    overflow: visible;
+  }
+
+  .dp-sat-trail path {
+    fill: none;
+    stroke: rgb(var(--lisat-blue));
+    stroke-opacity: 0.55;
+    stroke-width: 1;
+    stroke-dasharray: 3 7;
+    stroke-linecap: round;
+  }
+
+  @media (min-width: 768px) {
+    .dp-sat-layer {
+      width: 6.5rem;
+    }
+
+    .dp-sat {
+      width: 3.5rem;
+    }
+  }
+
+  /* The sections let the lines show through instead of painting over them. */
+  .dp-orbits > :is(.tone-paper, .tone-cloud) {
+    background-color: transparent;
+  }
+
+  /* ---- Glass boxes: the responsibilities ---- */
+  .dp-box {
+    border: 1px solid var(--dp-glass-edge);
+    border-radius: 1.25rem;
+    background-color: var(--dp-glass);
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
+    transition:
+      transform 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+      background-color 0.3s ease,
+      box-shadow 0.35s ease;
+  }
+
+  .dp-box:hover {
+    transform: scale(1.04);
+    background-color: var(--dp-glass-hover);
+    box-shadow: 0 14px 30px -18px rgb(var(--dp-navy-shadow) / 0.45);
+  }
+
+  /* The word under the pointer grows, then settles back when it leaves. */
+  .dp-word {
+    display: inline-block;
+    transform-origin: 50% 80%;
+    transition:
+      transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1),
+      color 0.2s ease;
+  }
+
+  .dp-word:hover {
+    transform: scale(1.35);
+    color: rgb(var(--accent));
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .dp-word {
+      transition: color 0.2s ease;
+    }
+
+    .dp-word:hover {
+      transform: none;
+    }
+  }
+
+  /* ---- Team: leaning portraits with a navy shadow ---- */
+  /* Same grid and height as before, in a parallelogram: the top and the base
+     stay horizontal and the sides lean a little to the left, with the shadow
+     falling the same way. Everything inside leans back by the same angle, so
+     the person and the text stay upright. */
+  .dp-v2 {
+    --dp-lean: 6deg;
+  }
+
+  .dp-v2 .dp-person-photo {
+    margin-inline: 0.5rem;
+    transform: skewX(var(--dp-lean));
+    box-shadow: -10px 12px 22px -8px rgb(var(--dp-navy-shadow) / 0.4);
+  }
+
+  /* Wider than the frame, so the leaning edges never show a gap. */
+  .dp-v2 .dp-person-img {
+    transform: skewX(calc(var(--dp-lean) * -1)) scale(1.14);
+  }
+
+  .dp-v2 .dp-person-mono {
+    transform: skewX(calc(var(--dp-lean) * -1));
+  }
+
+  .dp-v2 .dp-person-reveal {
+    padding-inline: 1.5rem;
+    transform: skewX(calc(var(--dp-lean) * -1)) translateY(8px);
+  }
+
+  @media (hover: hover) {
+    .dp-v2 .dp-person:hover .dp-person-img {
+      transform: skewX(calc(var(--dp-lean) * -1)) scale(1.2);
+    }
+
+    .dp-v2 .dp-person:hover .dp-person-reveal {
+      transform: skewX(calc(var(--dp-lean) * -1));
+    }
+  }
+
+  /* The name and role line up with the photograph's base. */
+  .dp-v2 :is(.dp-person-name, .dp-person-role, .dp-person-studies) {
+    padding-inline: 0.5rem;
+  }
+
+  /* ---- Its part of the system: the role as a subtitle, then boxes ---- */
+  .dp-brief {
+    margin-top: 3rem;
+  }
+
+  .dp-brief-title {
+    max-width: 48rem;
+    margin-top: 0.75rem;
+    font-size: clamp(1.5rem, 2.6vw, 2.25rem);
+    line-height: 1.12;
+    color: rgb(var(--fg));
+  }
+
+  .dp-brief-sub {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    max-width: 40rem;
+    margin-top: 1.25rem;
+    font-size: 0.9375rem;
+    line-height: 1.55;
+    color: rgb(var(--fg-muted));
+  }
+
+  .dp-boxes {
+    display: grid;
+    gap: 1.5rem;
+    margin-top: 2.5rem;
+  }
+
+  .dp-box {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 1.75rem;
+    height: 100%;
+    min-height: 9.5rem;
+    padding: 1.75rem;
+  }
+
+  /* A little larger, so there is something for the growing words to do. */
+  .dp-box .dp-task-text {
+    font-size: 1.0625rem;
+    font-weight: 600;
+  }
+
+  @media (min-width: 640px) {
+    .dp-boxes {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .dp-box-cell {
+      grid-column: span var(--span-sm, 1);
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .dp-brief {
+      margin-top: 4rem;
+    }
+
+    .dp-boxes {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 2.25rem;
+      margin-top: 3rem;
+    }
+
+    .dp-box-cell {
+      grid-column: span var(--span-lg, 1);
+    }
+
+    .dp-box {
+      min-height: 11.5rem;
+      padding: 2rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .dp-box:hover {
+      transform: none;
+    }
   }
 
   /* ======================================================================
