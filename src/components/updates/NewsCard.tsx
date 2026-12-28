@@ -27,7 +27,7 @@ export function NewsCard({
   return (
     <Link
       href={`/updates/${update.slug}`}
-      className="group relative isolate block h-[min(118cqw,max(15rem,calc(100svh-17rem)))] overflow-hidden rounded-[20px] bg-[#0c1728]"
+      className="group relative isolate block h-[min(88cqw,26rem)] overflow-hidden sm:h-[min(118cqw,max(15rem,calc(100svh-17rem)))] rounded-[20px] bg-[#0c1728]"
     >
       <Image
         src={update.cover.src}

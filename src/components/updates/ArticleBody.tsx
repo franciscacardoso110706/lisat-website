@@ -4,8 +4,6 @@ import { ArrowLeft } from 'lucide-react'
 import { Container } from '@/components/ui/Section'
 import { ArticleShare } from '@/components/updates/ArticleShare'
 import { categoryLabel } from '@/data/updates'
-import { site } from '@/data/site'
-import { formatDate, readingTime } from '@/lib/utils'
 import type { Update, UpdateImage } from '@/lib/types'
 
 /**
@@ -41,7 +39,7 @@ function splitTitle(title: string): [string, string] {
  */
 function Quote({ text, by }: { text: string; by: string | null }) {
   return (
-    <figure className="py-2 text-[0.9375rem] font-medium leading-[1.6] text-fg">
+    <figure className="py-2 text-base font-medium lg:text-[0.9375rem] leading-[1.6] text-fg">
       <blockquote>“{text}”</blockquote>
       {by ? <figcaption>— {by}</figcaption> : null}
     </figure>
@@ -96,12 +94,11 @@ function splitEvenly(blocks: Block[], parts: number): Block[][] {
   return out
 }
 
-const small = 'text-[0.8125rem] leading-[1.6] text-fg-muted'
+const small = 'text-[0.9375rem] leading-[1.6] text-fg-muted lg:text-[0.8125rem]'
 
 const rule = 'border-t border-fg/40'
 
 export function ArticleBody({ update, url }: { update: Update; url: string }) {
-  const minutes = update.readingMinutes ?? readingTime(update.body)
   const [lead, rest] = splitTitle(update.title)
 
   // The body in reading order: paragraphs, and the pull quote (with the line
@@ -180,20 +177,19 @@ export function ArticleBody({ update, url }: { update: Update; url: string }) {
         <div className="relative aspect-[16/9] w-full sm:aspect-[2.4/1] lg:aspect-[3/1]">
           <Photo image={update.cover} sizes="(min-width: 1280px) 1200px, 100vw" priority />
         </div>
-        {/* Who wrote it, when, how long it takes, and the subject; the ways to
-            pass it on, on the right. */}
+        {/* Under the photograph: the date, for a story with no other
+            photographs to set it beside, and the ways to pass it on. */}
         <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-4 pb-10 pt-5 lg:pb-12">
-          <p className="ar-meta">
-            <span>
-              By <strong>{site.name} Team</strong>
-            </span>
-            <span aria-hidden="true" className="ar-sep" />
-            <time dateTime={update.date}>{formatDate(update.date)}</time>
-            <span aria-hidden="true" className="ar-sep" />
-            <span>{minutes} min read</span>
-            <span aria-hidden="true" className="ar-sep" />
-            <span className="text-[#2e61d3]">{categoryLabel(update.category)}</span>
-          </p>
+          {photos.length ? (
+            <span />
+          ) : (
+            <time
+              dateTime={update.date}
+              className="whitespace-nowrap text-[clamp(1.25rem,2vw,1.75rem)] font-semibold leading-none tabular-nums"
+            >
+              {day}/{month}/{year}
+            </time>
+          )}
           <ArticleShare url={url} title={update.title} />
         </div>
 
@@ -210,7 +206,7 @@ export function ArticleBody({ update, url }: { update: Update; url: string }) {
                   </h2>
                 ) : null}
                 {/* Two columns that read down, then across, like a newspaper. */}
-                <div className="mt-8 gap-12 lg:columns-2">
+                <div className="mt-8 gap-12 md:columns-2">
                   {chunk.map((block, k) =>
                     block.kind === 'text' ? (
                       <p key={k} className={`mb-5 break-inside-avoid ${small}`}>
@@ -275,7 +271,7 @@ export function ArticleBody({ update, url }: { update: Update; url: string }) {
                     {categoryLabel(update.category)}
                   </h2>
                 ) : null}
-                <div className="mt-8 max-w-md space-y-5">
+                <div className="mt-8 max-w-2xl space-y-5 lg:max-w-md">
                   {chunk.map((block, k) =>
                     block.kind === 'text' ? (
                       <p key={k} className={small}>
