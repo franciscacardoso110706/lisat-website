@@ -71,7 +71,7 @@ export default async function PartnersPage() {
         <Container wide className="relative">
           <div className="pt-head">
             <div>
-              <SectionIndex index="05" label="Partners" className="enter-fade" />
+              <SectionIndex label="Partners" className="enter-fade" />
               <h1 className="ed-title mt-5">
                 <span className="enter-fade block" style={{ animationDelay: '80ms' }}>
                   The partners
@@ -124,7 +124,7 @@ export default async function PartnersPage() {
         <Container wide>
           <div className="pt-head">
             <div>
-              <SectionIndex index="02" label="Our network" />
+              <SectionIndex label="Our network" />
               <h2 className="ed-title mt-5">
                 <span className="block">One mission.</span>
                 <span className="ed-title-blue block">Many contributors.</span>

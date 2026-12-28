@@ -93,26 +93,17 @@ export function Coordinates({
 }
 
 /**
- * A numbered section marker — `01 / MISSION`. Pairs with `Eyebrow`, which
- * carries the same index in the light-weight case.
+ * The label above a section title, as `.section-label` sets it everywhere:
+ * words only, no number and no rule.
  */
 export function SectionIndex({
-  index,
   label,
   className,
 }: {
-  index: string
   label: string
   className?: string
 }) {
-  return (
-    <p
-      className={clsx('eyebrow text-accent', className)}
-      data-index={index}
-    >
-      {label}
-    </p>
-  )
+  return <p className={clsx('section-label text-accent', className)}>{label}</p>
 }
 
 /**

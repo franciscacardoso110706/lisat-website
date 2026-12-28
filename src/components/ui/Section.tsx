@@ -122,27 +122,15 @@ export function Section({
   )
 }
 
+/** The label above a section title (`.section-label`): words only. */
 export function Eyebrow({
   children,
   className,
-  /** Shows a small index like "02" before the label. */
-  index,
 }: {
   children: ReactNode
   className?: string
-  index?: string
 }) {
-  return (
-    <p className={clsx('eyebrow flex items-center gap-3 text-accent', className)}>
-      {index ? (
-        <span className="tabular opacity-60" aria-hidden="true">
-          {index}
-        </span>
-      ) : null}
-      <span className="h-px w-6 bg-current opacity-50" aria-hidden="true" />
-      {children}
-    </p>
-  )
+  return <p className={clsx('section-label text-accent', className)}>{children}</p>
 }
 
 /**
@@ -151,7 +139,6 @@ export function Eyebrow({
  */
 export function SectionHeading({
   eyebrow,
-  index,
   title,
   lead,
   align = 'left',
@@ -159,7 +146,6 @@ export function SectionHeading({
   level = 2,
 }: {
   eyebrow?: string
-  index?: string
   title: ReactNode
   lead?: ReactNode
   align?: 'left' | 'center'
@@ -175,7 +161,7 @@ export function SectionHeading({
         className,
       )}
     >
-      {eyebrow ? <Eyebrow index={index}>{eyebrow}</Eyebrow> : null}
+      {eyebrow ? <Eyebrow>{eyebrow}</Eyebrow> : null}
       <Heading className={clsx('text-balance text-display-sm', eyebrow ? 'mt-7' : '')}>
         {title}
       </Heading>

@@ -75,8 +75,7 @@ export default function JoinUsPage() {
       <Section tone="paper" spacing="none" className="pb-14 pt-[calc(var(--header-height)+1rem)] md:pb-20 md:pt-[calc(var(--header-height)+2.5rem)]">
         <Container wide>
           <div className="flex flex-wrap items-center justify-between gap-4">
-            <p className="eyebrow flex items-center gap-3 text-accent">
-              <span className="h-px w-8 bg-current" aria-hidden="true" />
+            <p className="section-label text-accent">
               Join {site.name}
             </p>
             <StatusPill />
@@ -118,7 +117,7 @@ export default function JoinUsPage() {
 
         <Container wide>
           <div className="max-w-2xl">
-            <p className="eyebrow text-[#9fb8f5]">The experience</p>
+            <p className="section-label text-[#9fb8f5]">The experience</p>
             <h2 className="mt-6 text-display-sm">
               A real mission, with everything that comes with it.
             </h2>
@@ -181,7 +180,7 @@ export default function JoinUsPage() {
       <Section tone="cloud" join="soft" spacing="none" className="py-20 md:py-32">
         <Container wide>
           <div className="max-w-3xl">
-            <p className="eyebrow text-accent">Who we&rsquo;re looking for</p>
+            <p className="section-label text-accent">Who we&rsquo;re looking for</p>
             <RevealLines
               className="mt-7 text-display-md"
               lines={['Curious.', 'Committed.', { text: 'Ready to learn.', className: 'text-brand' }]}

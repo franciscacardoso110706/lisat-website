@@ -47,8 +47,7 @@ export default function ContactPage() {
           opacity={0.4}
         />
         <Container wide className="relative py-20 md:py-28">
-          <p className="eyebrow flex items-center gap-3 text-accent">
-            <span className="h-px w-8 bg-current" aria-hidden="true" />
+          <p className="section-label text-accent">
             Contact
           </p>
           <h1 className="mt-6 max-w-[16ch] text-[clamp(2.5rem,7vw,5rem)] font-semibold leading-[0.98] tracking-tightest">
@@ -108,7 +107,6 @@ export default function ContactPage() {
         <Container wide>
           <SectionHeading
             eyebrow="How can we help"
-            index="01"
             title="Pick a route"
           />
 
@@ -150,7 +148,6 @@ export default function ContactPage() {
             <div className="lg:col-span-6">
               <SectionHeading
                 eyebrow="Leadership"
-                index="02"
                 title="The board"
                 lead="For anything that needs a direct answer from the people running the project."
               />
@@ -185,7 +182,6 @@ export default function ContactPage() {
             <div className="lg:col-span-5 lg:col-start-8">
               <SectionHeading
                 eyebrow="Elsewhere"
-                index="03"
                 title="Follow the mission"
                 lead="We post progress, lab work and events as they happen."
               />

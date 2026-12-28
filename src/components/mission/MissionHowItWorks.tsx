@@ -188,7 +188,7 @@ export function MissionHowItWorks() {
     <Section tone="cloud" join="soft" spacing="none" clip={false} className="py-20 md:py-24">
       <Container wide>
         <div className="max-w-2xl">
-          <SectionIndex index="04" label="How it works" />
+          <SectionIndex label="How it works" />
           <h2 className="mt-8 text-display-md">
             From signal
             <br />

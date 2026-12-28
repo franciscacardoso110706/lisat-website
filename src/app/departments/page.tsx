@@ -86,7 +86,7 @@ export default async function DepartmentsPage() {
       <Section tone="cloud" join="soft" spacing="none" className="py-20 md:py-28">
         <Container>
           <div className="mx-auto max-w-3xl text-center">
-            <p className="eyebrow text-accent">About {site.name}</p>
+            <p className="section-label text-accent">About {site.name}</p>
             <p className="tm-about mt-7">
               {site.name} is a student-led team at {site.institution}, building{' '}
               {mission.name}, a 1U CubeSat that collects maritime AIS signals

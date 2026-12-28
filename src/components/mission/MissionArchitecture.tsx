@@ -23,7 +23,6 @@ export function MissionArchitecture() {
           <div className="lg:col-span-5">
             <SectionHeading
               eyebrow="Specifications"
-              index="02"
               title="CubeSat specifications"
               lead="Figures marked TBC have not been published yet. They will be filled in as the design is frozen."
             />
@@ -53,7 +52,6 @@ export function MissionArchitecture() {
           <div className="lg:col-span-6 lg:col-start-7">
             <SectionHeading
               eyebrow="Architecture"
-              index="03"
               title="Subsystems and who owns them"
               lead="Each subsystem is designed, built and tested by the department responsible for it."
             />

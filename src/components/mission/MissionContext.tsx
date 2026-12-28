@@ -22,7 +22,6 @@ export function MissionContext() {
           <div className="lg:col-span-5">
             <SectionHeading
               eyebrow="What we are doing about it"
-              index="01"
               title={impact.title}
             />
 
