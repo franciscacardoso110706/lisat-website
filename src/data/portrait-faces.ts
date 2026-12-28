@@ -1,0 +1,42 @@
+/**
+ * Where the face is in each team photograph, so every portrait can be cut the
+ * same way: same head size, same height. The photographs were taken at
+ * different distances.
+ *
+ * Keyed by the Sanity asset hash. Each entry is [centre x, top of face, face
+ * height], as fractions of the photograph. A photograph that is not listed
+ * (a new upload) is shown with the ordinary crop until it is added here.
+ */
+export const portraitFaces: Record<string, [number, number, number]> = {
+  '435cb66e6e5db2d4896588ff01b243f44c9d7981': [0.4727, 0.3124, 0.1931],
+  'b7d3d34a68d2c4150152b1c54106856a0cadc104': [0.4687, 0.2132, 0.2036],
+  'bd8a5f874a1a64f2951131bb3f49d45ae62b8013': [0.4744, 0.2211, 0.2010],
+  'cd16a638455bdb46f5a646367f52023e05cff592': [0.5136, 0.2912, 0.1883],
+  '3782a19d80aa8052d1d0a3dab51d375256bfb007': [0.5248, 0.3312, 0.1950],
+  '0a76ef86d77130bd4f7c7e667412a9eeeb5c8dac': [0.5070, 0.1818, 0.2176],
+  'd3c1dafc09db5d050374d05985663b1d91aadd7c': [0.4631, 0.2878, 0.2113],
+  'c554ebb421ab3cfb0e4600e27c458ec7df6fa65a': [0.5009, 0.2285, 0.3000],
+  'a98521086da1eb365709811848ad6fecead2d3f9': [0.5092, 0.2788, 0.2012],
+  'f89619ea6e6a62d2c1b5aa0fd37cc41c5754705f': [0.5124, 0.3187, 0.2196],
+  '3a5c77d7b944a9ee20bf5e524bdfa2421ae3f56c': [0.5060, 0.3137, 0.1889],
+  '4eb7b8f9546155a70be15ed2a2bf8b666569a4df': [0.5221, 0.2611, 0.1953],
+  'b5bdb93ceb7a5806e727ceeaf2a9bd36975d85a8': [0.4638, 0.2289, 0.2004],
+  'eb4e2e190efdc286d54f9301178e17558303859b': [0.4998, 0.2684, 0.2120],
+  'ee447bb2991c5af81ec5192ba97313c27a27760c': [0.4730, 0.2901, 0.2024],
+  '7b2ffd4ed6b4fdb89019114df2486e73464c661e': [0.4675, 0.2375, 0.1894],
+  '1e584b015202bf8171f051cd9b12d2a743405533': [0.4595, 0.2168, 0.2306],
+  '49814cb3a7f07bad58461d6cbaa21704c07eafb1': [0.4873, 0.2167, 0.2081],
+  'f0d977e3fe63f058891bd904919febfb58526469': [0.4963, 0.1692, 0.2745],
+  '3a8d5cfc89b3f0124f50658d3eb6522a9deadd5a': [0.4813, 0.2495, 0.1871],
+  'c0cf14833fa1aafc556d96a4a2f8b9d0198fbbf2': [0.5074, 0.3157, 0.1947],
+  'fd6581475aabb4fdac7711c6c9178948b71c0abd': [0.5072, 0.1935, 0.3077],
+  'c57395282a3cb8065ad601d2d58495b18bafef50': [0.4899, 0.2434, 0.2151],
+  'd6cc2e87657aecc3ff73db56c6b9bedd5f78abc6': [0.4612, 0.2881, 0.1981],
+  '6419d4450e2404b873a86dc187f2ebbc044b187f': [0.5104, 0.2033, 0.2180],
+  'fb986513d8a6a44815099822ab86ac65b669b9c8': [0.4642, 0.1955, 0.2035],
+  '2927fe2e50de7efbe3107520d6bcb21de6f53245': [0.4910, 0.2285, 0.2865],
+  '56c3aafa71d5e598883b5a532c3b980d3027adbf': [0.4736, 0.1679, 0.2158],
+  '0284f15c1c978c26af49e560f65ac0baa3fb3d50': [0.4983, 0.2534, 0.2867],
+  '0dd8e5b9cee9a35b92940e3b8098070d31a4ef18': [0.4952, 0.2332, 0.2219],
+  'da417e057656dd53e6847ca01e308a3e21e79f68': [0.4622, 0.2478, 0.1984],
+}
