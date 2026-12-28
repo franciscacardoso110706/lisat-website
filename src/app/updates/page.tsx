@@ -52,16 +52,21 @@ export default function UpdatesPage() {
 
       <LatestUpdates updates={latest} />
 
-      <Section tone="cloud" spacing="none" className="pb-4 pt-20 md:pb-6 md:pt-24">
-        <Container wide className="relative">
-          <h2 className="text-display-md">
+      {/* The heading sits on the white page, above the pale blue panel. */}
+      <Section tone="paper" spacing="none" id="archive" className="pb-12 pt-20 md:pb-16 md:pt-24">
+        <Container wide>
+          <p className="eyebrow text-fg-muted">Archive</p>
+          <h2 className="mt-3 font-display text-[clamp(2rem,4.2vw,3.5rem)] font-extrabold uppercase leading-[1.05] tracking-[0.01em] text-fg">
             More from
             <br />
-            the mission.
+            <span className="text-[#2e61d3]">the mission.</span>
           </h2>
-          <div className="mt-12 md:mt-16">
-            <UpdatesByCategory updates={archive} categories={activeCategories} />
-          </div>
+        </Container>
+      </Section>
+
+      <Section tone="cloud" spacing="none" clip={false} className="pb-4 pt-12 md:pb-6 md:pt-16">
+        <Container wide className="relative">
+          <UpdatesByCategory updates={archive} categories={activeCategories} />
         </Container>
       </Section>
 

@@ -1,19 +1,15 @@
 'use client'
 
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { LeaningPhoto } from '@/components/ui/LeaningPhoto'
-import Link from 'next/link'
+import { NewsCard } from '@/components/updates/NewsCard'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
-import { formatDate, clsx } from '@/lib/utils'
 import type { Update, UpdateCategory } from '@/lib/types'
 
 /**
  * The rest of the journal, one row for each subject.
  *
- * Each row has the subject on the left (it stays in view while you read
- * down the page, so you always know whether you are in Mission, Events, and
- * so on) and a strip of cards on the right that slides sideways, two at a
- * time on a wide screen. A new story appears in the right row by itself,
+ * Each row has the subject above, and under it a strip of cards that slides
+ * sideways, three at a time on a wide screen. A new story appears in the right row by itself,
  * because the rows are built from the news data.
  */
 
@@ -73,55 +69,24 @@ function Row({
   return (
     <section
       aria-label={label}
-      className="grid gap-8 border-t border-rule py-12 first:border-t-0 first:pt-0 last:pb-0 lg:grid-cols-[minmax(0,1fr)_minmax(0,2.3fr)] lg:gap-14 lg:py-16"
+      className="border-t border-rule py-12 first:border-t-0 first:pt-0 last:pb-0 lg:py-14"
     >
-      {/* The subject. Sticks while its row is on screen. */}
-      <div className="lg:sticky lg:top-[calc(var(--nav-height)+2rem)] lg:self-start">
-        <h2 className="font-display text-[clamp(1.375rem,2vw,1.875rem)] font-bold uppercase leading-[1.1] tracking-[0.14em] [overflow-wrap:anywhere] text-fg">
-          {label}
-        </h2>
-        {description ? (
-          <p className="mt-5 text-lg text-fg-muted">{description}</p>
-        ) : null}
-        <p className="mt-3 text-sm text-fg-faint">
-          {items.length} {items.length === 1 ? 'story' : 'stories'}
-        </p>
-      </div>
-
-      <div className="min-w-0">
-        <ul
-          ref={strip}
-          onScroll={measure}
-          className="flex snap-x snap-mandatory gap-5 overflow-x-auto scroll-smooth pb-1 [scrollbar-width:none] md:gap-8 [&::-webkit-scrollbar]:hidden"
-        >
-          {items.map((u) => (
-            <li
-              key={u.slug}
-              className="w-[78%] shrink-0 snap-start sm:w-[calc(50%-0.625rem)] md:w-[calc(50%-1rem)]"
-            >
-              <Link href={`/updates/${u.slug}`} className="group block">
-                <LeaningPhoto
-                  straight
-                  src={u.cover.src}
-                  alt={u.cover.alt}
-                  position={u.cover.position}
-                  sizes="(min-width: 1024px) 30vw, (min-width: 640px) 44vw, 80vw"
-                />
-                <span className="mt-4 block px-1">
-                  <span className="line-clamp-2 block text-lg font-bold leading-snug text-fg transition-colors group-hover:text-accent">
-                    {u.title}
-                  </span>
-                  <time dateTime={u.date} className="mt-1 block text-sm text-fg-muted">
-                    {formatDate(u.date)}
-                  </time>
-                </span>
-              </Link>
-            </li>
-          ))}
-        </ul>
+      {/* The subject sits above its photographs, with the arrows to move along. */}
+      <div className="flex items-end justify-between gap-6">
+        <div className="min-w-0">
+          <h2 className="font-display text-[clamp(1.375rem,2vw,1.875rem)] font-bold uppercase leading-[1.1] tracking-[0.14em] [overflow-wrap:anywhere] text-fg">
+            {label}
+          </h2>
+          <p className="mt-3 text-base text-fg-muted">
+            {description ? `${description} ` : ''}
+            <span className="text-sm text-fg-faint">
+              · {items.length} {items.length === 1 ? 'story' : 'stories'}
+            </span>
+          </p>
+        </div>
 
         {dots > 1 ? (
-          <div className="mt-6 flex items-center justify-center gap-3">
+          <div className="flex shrink-0 items-center gap-2">
             <button
               type="button"
               onClick={() => go(Math.max(0, at - 1))}
@@ -131,19 +96,6 @@ function Row({
             >
               <ChevronLeft className="h-5 w-5" aria-hidden="true" />
             </button>
-            {Array.from({ length: dots }, (_, i) => (
-              <button
-                key={i}
-                type="button"
-                onClick={() => go(i)}
-                aria-label={`Show stories from position ${i + 1}`}
-                aria-current={i === at ? 'true' : undefined}
-                className={clsx(
-                  'h-3 w-3 rounded-full transition-colors',
-                  i === at ? 'bg-[#2e61d3]' : 'bg-[#2e61d3]/25 hover:bg-[#2e61d3]/50',
-                )}
-              />
-            ))}
             <button
               type="button"
               onClick={() => go(Math.min(dots - 1, at + 1))}
@@ -156,6 +108,26 @@ function Row({
           </div>
         ) : null}
       </div>
+
+      <ul
+        ref={strip}
+        onScroll={measure}
+        className="mt-8 flex snap-x snap-mandatory gap-5 overflow-x-auto scroll-smooth pb-1 [scrollbar-width:none] md:gap-8 [&::-webkit-scrollbar]:hidden"
+      >
+        {items.map((u) => (
+          <li
+            key={u.slug}
+            className="w-[78%] shrink-0 snap-start sm:w-[calc(50%-0.625rem)] md:w-[calc(50%-1rem)] lg:w-[calc((100%-4rem)/3)]"
+          >
+            <div className="[container-type:inline-size]">
+              <NewsCard
+                update={u}
+                sizes="(min-width: 1024px) 30vw, (min-width: 640px) 44vw, 80vw"
+              />
+            </div>
+          </li>
+        ))}
+      </ul>
     </section>
   )
 }
