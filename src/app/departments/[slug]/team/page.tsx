@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import type { CSSProperties } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
@@ -100,12 +101,20 @@ export default async function DepartmentTeamPage({
           </header>
 
           {members.length ? (
-            <ul className="mt-12 flex flex-wrap justify-center gap-x-6 gap-y-10 lg:flex-nowrap">
+            // Every portrait is the same size on every team: a fifth of the page
+            // width on a computer. Up to five people share one row; a larger team
+            // takes two rows, the longer one first (seven: four and three). The
+            // block of photos is centred, and the rows inside it line up on the
+            // left, so every photo sits in a column.
+            <ul
+              className="mx-auto mt-12 flex flex-wrap gap-x-6 lg:w-[calc(var(--cols)*(100%-6rem)/5+(var(--cols)-1)*1.5rem)]"
+              style={{ '--cols': members.length > 5 ? Math.ceil(members.length / 2) : members.length } as CSSProperties}
+            >
               {members.map((m) => (
                 <li
                   key={m.id}
                   // Each portrait darkens a little under the pointer.
-                  className="group relative w-[calc(50%-0.75rem)] md:w-[calc((100%-3rem)/3)] lg:w-[calc((100%-6rem)/5)]"
+                  className="group relative mb-10 w-[calc(50%-0.75rem)] shrink-0 md:w-[calc((100%-3rem)/3)] lg:w-[calc((100%-(var(--cols)-1)*1.5rem)/var(--cols))]"
                 >
                   <div className="relative aspect-[4/5]">
                     <div className={clsx('isolate overflow-hidden bg-[#eaf1fb]', frame)}>
@@ -135,14 +144,14 @@ export default async function DepartmentTeamPage({
                           pointer. Touch screens have no pointer to hover, so
                           there it simply stays in place. */}
                       {m.role ? (
-                        <p className="absolute inset-x-0 bottom-0 translate-y-2 bg-gradient-to-t from-[#0b1a3a]/85 to-transparent px-3 pb-3 pt-10 font-display text-[0.6875rem] uppercase tracking-[0.12em] text-white opacity-0 transition-[opacity,transform] duration-500 ease-out group-hover:translate-y-0 group-hover:opacity-100 motion-reduce:transition-none [@media(hover:none)]:translate-y-0 [@media(hover:none)]:opacity-100">
+                        <p className="absolute inset-x-0 bottom-0 translate-y-2 bg-gradient-to-t from-[#0b1a3a]/85 to-transparent px-4 pb-4 pt-10 font-display text-[0.6875rem] uppercase tracking-[0.12em] text-white opacity-0 transition-[opacity,transform] duration-500 ease-out group-hover:translate-y-0 group-hover:opacity-100 motion-reduce:transition-none [@media(hover:none)]:translate-y-0 [@media(hover:none)]:opacity-100">
                           {m.role}
                         </p>
                       ) : null}
                     </div>
                   </div>
 
-                  <div className="mt-4 flex min-h-[4.25rem] items-center justify-between gap-2 py-2 pl-1 pr-0 text-fg">
+                  <div className="mt-4 flex min-h-[2.5rem] items-start justify-between gap-2 px-4 text-fg">
                     <div className="min-w-0">
                       <h2 className="font-display text-sm font-bold uppercase leading-tight">
                         {m.name}
@@ -154,7 +163,7 @@ export default async function DepartmentTeamPage({
                         target="_blank"
                         rel="noopener noreferrer"
                         aria-label={`${m.name} on LinkedIn`}
-                        className="shrink-0 p-1"
+                        className="-m-1 shrink-0 p-1"
                       >
                         <Linkedin className="h-4 w-4" aria-hidden="true" />
                       </a>

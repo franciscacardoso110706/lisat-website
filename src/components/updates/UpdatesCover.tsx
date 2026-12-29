@@ -13,7 +13,6 @@ import {
 } from 'framer-motion'
 import { Starfield } from '@/components/ui/Starfield'
 import { mission } from '@/data/mission'
-import { clsx } from '@/lib/utils'
 import type { CSSProperties, PointerEvent } from 'react'
 
 /**
@@ -24,7 +23,7 @@ import type { CSSProperties, PointerEvent } from 'react'
  * whenever the news does: the page hands in the latest updates and this
  * component only draws them.
  *
- * The arrows and the dots turn the cube. So does the mouse: over the cube it
+ * The arrows turn the cube. So does the mouse: over the cube it
  * follows the pointer, turning right as the mouse moves right and left as it
  * moves left, and rolling over to show its bottom face as the mouse goes down
  * (its top as it goes up). When the mouse leaves it settles on the nearest
@@ -338,17 +337,6 @@ export function UpdatesCover({ faces }: { faces: CoverFace[] }) {
     pitchTarget.set(p)
   }
 
-  /** The dots, in order: the four sides, the top, the bottom. */
-  const show = (i: number) => {
-    setAuto(false)
-    if (i < RING) {
-      setTip(0)
-      setIndex((cur) => cur + (i - turns))
-    } else {
-      setTip(i === 4 ? 1 : -1)
-    }
-  }
-  const activeDot = tip === 1 ? 4 : tip === -1 ? 5 : turns
 
   return (
     <section
@@ -380,12 +368,12 @@ export function UpdatesCover({ faces }: { faces: CoverFace[] }) {
 
       {/* The cover itself */}
       <div className="relative mx-auto w-full max-w-content gutter">
-        <div className="grid items-center gap-12 py-6 lg:grid-cols-[1.15fr_1fr] lg:gap-6 lg:py-10">
+        <div className="grid items-center gap-12 py-6 lg:grid-cols-[1.3fr_1fr] lg:gap-6 lg:py-10">
           {/* The one place on the site set in Anton. It is a condensed
               poster face, so it takes a larger size, no synthetic weight and
               open rather than tight tracking — all three of which would be
               wrong for the heading face used everywhere else. */}
-          <h1 className="flex flex-col text-center font-poster text-[clamp(3rem,11.5vw,8.5rem)] font-bold uppercase leading-[0.95] tracking-[0.07em] text-fg lg:text-left lg:text-[clamp(3.5rem,6.6vw,7.25rem)]">
+          <h1 className="flex flex-col text-center font-poster text-[clamp(3rem,12.8vw,8.5rem)] font-bold uppercase leading-[0.95] tracking-[0.07em] text-fg lg:text-left lg:text-[clamp(4rem,7.4vw,8.25rem)]">
             <span className="enter-fade block">Mission</span>
             <span
               className="enter-fade block"
@@ -464,8 +452,8 @@ export function UpdatesCover({ faces }: { faces: CoverFace[] }) {
                 </motion.div>
               </div>
 
-              {/* Dots: pick any of the six faces, and the way in without a
-                  mouse. */}
+              {/* The arrows: round the sides, and up or down to the top and
+                  bottom. Also the way in without a mouse. */}
               <div className="mt-24 flex items-center gap-2 lg:mt-28">
                 <button
                   type="button"
@@ -484,19 +472,6 @@ export function UpdatesCover({ faces }: { faces: CoverFace[] }) {
                 >
                   <ChevronUp className="h-5 w-5" aria-hidden="true" />
                 </button>
-                {all.map((face, i) => (
-                  <button
-                    key={`dot-${i}`}
-                    type="button"
-                    onClick={() => show(i)}
-                    aria-label={`Show: ${face.title}`}
-                    aria-current={i === activeDot ? 'true' : undefined}
-                    className={clsx(
-                      'h-2 rounded-full transition-all duration-300',
-                      i === activeDot ? 'w-6 bg-white' : 'w-2 bg-white/40 hover:bg-white/70',
-                    )}
-                  />
-                ))}
                 <button
                   type="button"
                   onClick={() => upDown(-1)}
