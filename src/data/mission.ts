@@ -31,9 +31,9 @@ export const mission = {
   competition: {
     name: 'CubeSat Portugal',
     organiser: 'Portuguese Space Agency',
-    teams: 7,
+    teams: 4,
     description:
-      'LISAT is competing in CubeSat Portugal, the national nanosatellite programme promoted by the Portuguese Space Agency. Seven teams are competing and the winner gets the opportunity to launch their own satellite. The programme exists to give university students hands-on experience in space engineering and to build a national platform for innovation, collaboration and technical excellence.',
+      'LISAT is competing in CubeSat Portugal, the national nanosatellite programme promoted by the Portuguese Space Agency. Four satellites reached the final, and the winner gets the opportunity to launch. The programme exists to give university students hands-on experience in space engineering and to build a national platform for innovation, collaboration and technical excellence.',
   },
 } as const
 
