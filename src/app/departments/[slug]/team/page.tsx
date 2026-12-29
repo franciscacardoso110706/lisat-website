@@ -30,11 +30,11 @@ export async function generateMetadata({
   }
 }
 
-/** The leaning shape, with 20px corners, shared by every portrait and its blue edge. */
-const slant = 'absolute inset-y-0 inset-x-[8%] -skew-x-[6.84deg] rounded-[20px]'
+/** The portrait's shape: upright, with 20px corners. */
+const frame = 'absolute inset-0 rounded-[20px]'
 
 /**
- * One team's people, the board's or a department's: a light blue page, with the names set straight on the page,
+ * One team's people, the board's or a department's: a white page, with the names set straight on the page,
  * and a rail to move between departments.
  */
 export default async function DepartmentTeamPage({
@@ -46,25 +46,32 @@ export default async function DepartmentTeamPage({
   const dept = teams.find((t) => t.slug === slug)
   if (!dept) notFound()
 
-  const members = await membersOfDepartment(dept.slug)
+  // Students only: advisors (the professors who guide the team) are not listed here.
+  const members = (await membersOfDepartment(dept.slug)).filter((m) => m.rank !== 'advisor')
 
   return (
-    <section className="tone-paper min-h-screen bg-[#dfe7f8] pt-[var(--header-height)]">
-      <div className="mx-auto flex max-w-content flex-col gap-8 pb-24 pt-6 gutter md:flex-row">
+    <section className="tone-paper min-h-screen bg-white pt-[var(--header-height)]">
+      <div className="mx-auto flex max-w-[90rem] flex-col gap-8 pb-24 pt-6 gutter md:flex-row md:gap-10">
         <nav aria-label="Department teams" className="md:shrink-0">
-          <ul className="flex gap-1 overflow-x-auto md:sticky md:top-[calc(var(--nav-height)+1.5rem)] md:flex-col">
+          {/* A slim light blue rail with a soft shadow, a round button for each
+              team. The page's own team, and the one under the pointer, turns
+              blue and slides half out of the rail to the right, ringed in the page colour
+              so it sits in a notch cut out of the rail. */}
+          <ul className="flex items-center gap-2 overflow-x-auto rounded-full bg-[#dfe7f8] p-2 shadow-[0_10px_30px_rgb(18_41_107/0.14)] md:sticky md:top-[calc(var(--nav-height)+1.5rem)] md:flex-col md:overflow-visible md:px-2 md:py-3">
             {teams.map((d) => (
-              <li key={d.slug}>
+              // The hover belongs to the place in the rail, which stays put, not to
+              // the button that slides out of it, so the button never slides out
+              // from under the pointer and back again.
+              <li key={d.slug} className="group shrink-0">
                 <Link
                   href={`/departments/${d.slug}/team`}
                   aria-current={d.slug === dept.slug ? 'page' : undefined}
                   title={d.name}
                   className={clsx(
-                    // Rounded like the buttons on the rest of the site.
-                    'block whitespace-nowrap px-5 py-2.5 font-display text-sm font-bold uppercase italic transition-colors rounded-control md:min-w-[7rem]',
+                    'grid h-[3.25rem] w-[3.25rem] place-items-center rounded-full font-display text-[0.625rem] font-bold uppercase tracking-[0.02em] ring-white transition-[transform,background-color,color,box-shadow] duration-300 ease-out group-hover:bg-[#2e61d3] group-hover:text-white group-hover:ring-[6px] md:group-hover:translate-x-7 motion-reduce:transition-none',
                     d.slug === dept.slug
-                      ? 'bg-white text-[#2e61d3] ring-2 ring-inset ring-[#2e61d3]'
-                      : 'bg-gradient-to-r from-[#2e61d3] from-45% to-[#dfe7f8] text-white hover:from-[#12296b]',
+                      ? 'bg-[#2e61d3] text-white ring-[6px] md:translate-x-7'
+                      : 'text-fg',
                   )}
                 >
                   {d.abbr}
@@ -84,37 +91,25 @@ export default async function DepartmentTeamPage({
           </Link>
 
           <header className="mt-6 text-center">
-            <h1 className="font-display text-[clamp(2.5rem,6vw,4.5rem)] font-bold uppercase italic leading-none text-fg">
-              Our team
+            <h1 className="font-display text-[clamp(2.5rem,6vw,4.5rem)] font-bold uppercase leading-none text-fg">
+              Our <span className="text-[#2e61d3]">team</span>
             </h1>
-            <p className="mx-auto mt-4 max-w-xl text-base italic text-[#12296b]">
+            <p className="mx-auto mt-4 max-w-xl text-base text-[#12296b] lg:max-w-none lg:whitespace-nowrap">
               {dept.name}: {dept.tagline.toLowerCase()}.
             </p>
           </header>
 
           {members.length ? (
-            <ul className="mt-12 flex flex-wrap justify-center gap-x-3 gap-y-10">
+            <ul className="mt-12 flex flex-wrap justify-center gap-x-6 gap-y-10 lg:flex-nowrap">
               {members.map((m) => (
                 <li
                   key={m.id}
-                  // Each person grows a little under the pointer.
-                  className="relative w-[calc(50%-0.375rem)] transition-transform duration-300 ease-out hover:z-10 hover:scale-110 motion-reduce:transition-none motion-reduce:hover:scale-100 md:w-[calc(25%-0.5625rem)]"
+                  // Each portrait darkens a little under the pointer.
+                  className="group relative w-[calc(50%-0.75rem)] md:w-[calc((100%-3rem)/3)] lg:w-[calc((100%-6rem)/5)]"
                 >
-                  <div className="relative aspect-[3/4]">
-                    <span
-                      aria-hidden="true"
-                      className={clsx(
-                        'translate-x-3 -translate-y-3 bg-[#eaf1fb]',
-                        slant,
-                      )}
-                    />
-                    <div className={clsx('isolate overflow-hidden bg-[#eaf1fb]', slant)}>
-                      {/* Leans back, so the person stays upright. The frame
-                          leans right at the top, where the face is, so the
-                          photograph moves right with it to keep the face on
-                          the frame's centre line. Wider than the frame so the
-                          shift never opens a gap at a corner. */}
-                      <div className="absolute inset-y-0 -inset-x-[16%] translate-x-[4%] skew-x-[6.84deg]">
+                  <div className="relative aspect-[4/5]">
+                    <div className={clsx('isolate overflow-hidden bg-[#eaf1fb]', frame)}>
+                      <div className="absolute inset-0">
                         {m.photo ? (
                           <Image
                             src={m.photo}
@@ -132,17 +127,26 @@ export default async function DepartmentTeamPage({
                           </span>
                         )}
                       </div>
+                      <span
+                        aria-hidden="true"
+                        className="pointer-events-none absolute inset-0 bg-[#050a14] opacity-0 transition-opacity duration-300 ease-out group-hover:opacity-40 motion-reduce:transition-none"
+                      />
+                      {/* The role rises over the foot of the photograph under the
+                          pointer. Touch screens have no pointer to hover, so
+                          there it simply stays in place. */}
+                      {m.role ? (
+                        <p className="absolute inset-x-0 bottom-0 translate-y-2 bg-gradient-to-t from-[#0b1a3a]/85 to-transparent px-3 pb-3 pt-10 font-display text-[0.6875rem] uppercase tracking-[0.12em] text-white opacity-0 transition-[opacity,transform] duration-500 ease-out group-hover:translate-y-0 group-hover:opacity-100 motion-reduce:transition-none [@media(hover:none)]:translate-y-0 [@media(hover:none)]:opacity-100">
+                          {m.role}
+                        </p>
+                      ) : null}
                     </div>
                   </div>
 
-                  <div className="mt-4 flex min-h-[4.25rem] items-center justify-between gap-2 py-2 pl-4 pr-3 italic text-fg">
+                  <div className="mt-4 flex min-h-[4.25rem] items-center justify-between gap-2 py-2 pl-1 pr-0 text-fg">
                     <div className="min-w-0">
                       <h2 className="font-display text-sm font-bold uppercase leading-tight">
                         {m.name}
                       </h2>
-                      <p className="mt-0.5 text-xs leading-tight">
-                        {m.role}
-                      </p>
                     </div>
                     {m.linkedin ? (
                       <a

@@ -52,7 +52,7 @@ export default function UpdatesPage() {
 
       <LatestUpdates updates={latest} />
 
-      {/* The heading sits on the white page, above the pale blue panel. */}
+      {/* The heading and the rows below it share the same white page. */}
       <Section tone="paper" spacing="none" id="archive" className="pb-12 pt-20 md:pb-16 md:pt-24">
         <Container wide>
           <p className="eyebrow text-fg-muted">Archive</p>
@@ -64,7 +64,7 @@ export default function UpdatesPage() {
         </Container>
       </Section>
 
-      <Section tone="cloud" spacing="none" clip={false} className="pb-4 pt-12 md:pb-6 md:pt-16">
+      <Section tone="paper" spacing="none" clip={false} className="pb-4 pt-0 md:pb-6">
         <Container wide className="relative">
           <UpdatesByCategory updates={archive} categories={activeCategories} />
         </Container>
