@@ -251,7 +251,7 @@ export const updates: Update[] = [
       'Continuing our journey of presenting LISAT’s work at business fairs, here are the events we participated in up to the beginning of this school year.',
     readingMinutes: 5,
     cover: {
-      src: '/images/updates/careerfairs2-01.jpg',
+      src: '/images/updates/careerfairs2-01-upright.jpg',
       alt: 'LISAT on Tour: Career Fairs',
     },
     body: [
@@ -262,7 +262,7 @@ export const updates: Update[] = [
     ],
     gallery: [
       { src: '/images/updates/careerfairs2-02.jpg', alt: 'PIC Eng.Aeroespacial' },
-      { src: '/images/updates/careerfairs2-03.jpg', alt: 'Azeitão Space Party' },
+      { src: '/images/updates/careerfairs2-03-upright.jpg', alt: 'Azeitão Space Party' },
     ],
   },
   {
