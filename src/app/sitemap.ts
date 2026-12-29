@@ -13,6 +13,7 @@ const pages: { path: string; changeFrequency: Entry['changeFrequency']; priority
   { path: '/partners', changeFrequency: 'monthly', priority: 0.7 },
   { path: '/join-us', changeFrequency: 'monthly', priority: 0.8 },
   { path: '/contact', changeFrequency: 'yearly', priority: 0.6 },
+  { path: '/press', changeFrequency: 'monthly', priority: 0.6 },
 ]
 
 export default function sitemap(): MetadataRoute.Sitemap {
