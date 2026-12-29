@@ -10,6 +10,7 @@ import { RevealLines } from '@/components/ui/RevealLines'
 import { Counter } from '@/components/ui/Counter'
 import { ScrollSatellite } from '@/components/departments/ScrollSatellite'
 import { NextDepartment } from '@/components/departments/NextDepartment'
+import { Testimonials, type Testimonial } from '@/components/departments/Testimonials'
 import { departments, getDepartment } from '@/data/departments'
 import { membersOfDepartment } from '@/lib/team-source'
 import { fetchDepartmentMedia } from '@/sanity/departments'
@@ -48,31 +49,80 @@ export async function generateMetadata({
   }
 }
 
+type Cover = {
+  src: string
+  alt: string
+  /** CSS object-position: the part of the photograph to keep in frame. */
+  position?: string
+}
+
 /** The cover when the Studio has none: the team at work, no text on it. */
-const defaultCover = {
+const defaultCover: Cover = {
   src: '/images/updates/cdr-03.jpg',
   alt: 'LISAT members at their laptops during the Critical Design Review',
 }
 
 /**
- * The engineering image for each part of the system: the LISAT-01 render for
- * the spacecraft and its payload, the ground-segment render for the link to
- * the ground, the team at work for the departments that run the organisation.
- * Every one is a LISAT asset, described as it is elsewhere on the site.
+ * Each department's own cover, used when the Studio has none (a cover set
+ * in the Studio still wins). ADCS keeps the default. `position` keeps the
+ * people in frame on wide screens and on phones, where the cover is tall
+ * and narrow.
  */
+const departmentCovers: Partial<Record<string, Cover>> = {
+  cdh: {
+    src: '/images/departments/covers/cdh.jpg',
+    alt: 'LISAT members at work on a laptop, in team sweatshirts',
+    position: '50% 40%',
+  },
+  communications: {
+    src: '/images/departments/covers/communications.jpg',
+    alt: 'Two LISAT members at the consoles of the ground station',
+    position: '57% 60%',
+  },
+  hardware: {
+    src: '/images/departments/covers/hardware.jpg',
+    alt: 'LISAT members in lab coats and hairnets testing hardware in the lab',
+    position: '40% 28%',
+  },
+  'power-systems': {
+    src: '/images/departments/covers/power-systems.jpg',
+    alt: 'LISAT members in team shirts listening to a briefing',
+    position: '58% 45%',
+  },
+  'structures-thermal': {
+    src: '/images/departments/covers/structures-thermal.jpg',
+    alt: 'A LISAT member in the audience at a space conference',
+    position: '74% 50%',
+  },
+  'hr-logistics': {
+    src: '/images/departments/covers/hr-logistics.jpg',
+    alt: 'The LISAT team together on a station platform while travelling',
+    position: '50% 58%',
+  },
+  'marketing-sponsors': {
+    src: '/images/departments/covers/marketing-sponsors.jpg',
+    alt: 'A LISAT member on stage in a panel of student space teams',
+    position: '76% 70%',
+  },
+}
+
+/**
+ * The engineering image for each part of the system: the finished LISAT-01
+ * (the same photograph as on the home page) for the spacecraft and its
+ * payload, the ground-segment render for the link to the ground, the team at
+ * work for the departments that run the organisation. Every one is a LISAT
+ * asset, described as it is elsewhere on the site.
+ */
+const finishedCube = {
+  src: '/images/home/lisat-01-light.webp',
+  alt: `${mission.name}, the finished CubeSat`,
+  caption: mission.name,
+  light: true,
+}
+
 const segmentImage: Record<Department['segment'], { src: string; alt: string; caption: string; light: boolean }> = {
-  platform: {
-    src: '/images/mission/lisat-01-internal.jpg',
-    alt: `A render of ${mission.name} and its internal subsystems`,
-    caption: `${mission.name} · render`,
-    light: true,
-  },
-  payload: {
-    src: '/images/mission/lisat-01-internal.jpg',
-    alt: `A render of ${mission.name} and its internal subsystems`,
-    caption: `${mission.name} · render`,
-    light: true,
-  },
+  platform: finishedCube,
+  payload: finishedCube,
   ground: {
     src: '/images/mission/render-radar.jpg',
     alt: 'Radar sweep showing tracked vessels',
@@ -86,6 +136,16 @@ const segmentImage: Record<Department['segment'], { src: string; alt: string; ca
     light: false,
   },
 }
+
+/**
+ * Placeholder testimonials, the same on every department for now. Replace
+ * the message and name with what each member wrote.
+ */
+const testimonials: Testimonial[] = [
+  { message: 'mensagem', name: 'nome' },
+  { message: 'mensagem', name: 'nome' },
+  { message: 'mensagem', name: 'nome' },
+]
 
 const segmentLabel: Record<Department['segment'], string> = {
   platform: 'Spacecraft platform',
@@ -102,6 +162,7 @@ const segmentLabel: Record<Department['segment'], string> = {
  *   team      everyone in it, photographs from the Studio
  *   system     its part of LISAT-01: a render, the verified role as a
  *              subtitle, and its responsibilities in light blue boxes
+ *   voices     three testimonials in a locked box, opened with a key
  *   next       the next department
  *
  * Every figure is counted from the data and every line about the spacecraft
@@ -121,7 +182,7 @@ export default async function DepartmentPage({
     fetchDepartmentMedia(dept.slug, dept.name),
   ])
   const leads = members.filter((m) => m.rank === 'lead')
-  const cover = media.hero ?? defaultCover
+  const cover: Cover = media.hero ?? departmentCovers[dept.slug] ?? defaultCover
   const system = segmentImage[dept.segment]
   const inFlight = subsystems.find((s) => s.department === dept.slug)?.summary
 
@@ -147,7 +208,15 @@ export default async function DepartmentPage({
       {/* ── Cover: full width, the name set large ────────────────────── */}
       <section className="dp-hero tone-void">
         <div className="dp-hero-photo" aria-hidden="true">
-          <Image src={cover.src} alt="" fill priority sizes="100vw" className="object-cover" />
+          <Image
+            src={cover.src}
+            alt=""
+            fill
+            priority
+            sizes="100vw"
+            className="object-cover"
+            style={cover.position ? { objectPosition: cover.position } : undefined}
+          />
         </div>
         <div className="dp-hero-veil" aria-hidden="true" />
 
@@ -332,6 +401,14 @@ export default async function DepartmentPage({
         </Container>
       </Section>
 
+      {/* ── Testimonials: a locked box the reader opens with the key ──── */}
+      {/* Not clipped, so the key can be dragged freely over the section. */}
+      <Section tone="paper" spacing="none" clip={false} className="pb-20 md:pb-28">
+        <Container wide>
+          <Testimonials items={testimonials} />
+        </Container>
+      </Section>
+
       {/* ── The next department ─────────────────────────────────────── */}
       <Section tone="paper" spacing="none" className="pb-24 md:pb-32">
         <Container wide>
@@ -366,11 +443,12 @@ function Words({ text }: { text: string }) {
 }
 
 /**
- * One person. The photograph zooms a little on hover and their studies
- * (degree, year, faculty) rise over it; on touch screens, where there is no
- * hover, the same line sits under the role instead.
+ * One person: an upright rectangular photograph that darkens a little under
+ * the pointer, with "Team member" (or "Department leader" for a lead) set in
+ * its lower left corner. Name, role and studies sit beneath it.
  */
 function Person({ member }: { member: TeamMember }) {
+  const badge = member.rank === 'lead' ? 'Department leader' : 'Team member'
   const studies = [
     member.degree,
     member.year ? `Year ${member.year}` : null,
@@ -402,11 +480,9 @@ function Person({ member }: { member: TeamMember }) {
             {initials}
           </span>
         )}
-        {studies ? (
-          <span className="dp-person-reveal" aria-hidden="true">
-            {studies}
-          </span>
-        ) : null}
+        <span className="dp-person-badge" aria-hidden="true">
+          {badge}
+        </span>
       </span>
       <span className="dp-person-name">{member.name}</span>
       <span className="dp-person-role">{member.role}</span>

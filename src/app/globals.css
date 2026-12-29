@@ -2590,14 +2590,23 @@
     display: block;
     overflow: hidden;
     aspect-ratio: 4 / 5;
-    border-radius: 1.25rem;
+    border-radius: 0.75rem;
     background-color: rgb(var(--lisat-ice));
   }
 
   .dp-person-img {
     object-fit: cover;
     object-position: 50% 20%;
-    transition: transform 0.9s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  /* A light darkening over the photograph, shown on hover. */
+  .dp-person-photo::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, rgb(var(--lisat-midnight) / 0.55), rgb(var(--lisat-midnight) / 0.2));
+    opacity: 0;
+    transition: opacity 0.35s ease;
   }
 
   .dp-person-mono {
@@ -2612,23 +2621,23 @@
     color: rgb(var(--lisat-blue) / 0.55);
   }
 
-  /* Studies rise over the photograph on hover. */
-  .dp-person-reveal {
+  /* "Team member" or "Department leader", in the lower left corner on hover. */
+  .dp-person-badge {
     position: absolute;
-    inset-inline: 0;
-    bottom: 0;
-    padding: 2.5rem 1rem 1rem;
-    background: linear-gradient(to top, rgb(var(--lisat-midnight) / 0.85), transparent);
+    left: 1rem;
+    bottom: 0.9rem;
+    z-index: 1;
     font-family: var(--font-display), system-ui, sans-serif;
-    font-size: 0.6875rem;
+    font-size: 0.75rem;
+    font-weight: 700;
     letter-spacing: 0.12em;
     text-transform: uppercase;
     color: rgb(var(--lisat-white));
     opacity: 0;
-    transform: translateY(8px);
+    transform: translateY(6px);
     transition:
-      opacity 0.4s ease,
-      transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+      opacity 0.3s ease,
+      transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
   }
 
   .dp-person-name {
@@ -2647,35 +2656,27 @@
     color: rgb(var(--accent));
   }
 
-  /* On screens with hover the studies live in the reveal; elsewhere, here. */
   .dp-person-studies {
     margin-top: 0.2rem;
     font-size: 0.75rem;
     color: rgb(var(--fg-faint));
   }
 
-  @media (hover: hover) {
-    .dp-person-studies {
-      display: none;
-    }
-
-    .dp-person:hover .dp-person-img {
-      transform: scale(1.05);
-    }
-
-    .dp-person:hover .dp-person-reveal {
-      opacity: 1;
-      transform: none;
-    }
-
-    a.dp-person:hover .dp-person-name {
-      color: rgb(var(--accent));
-    }
+  /* The photograph stays the same size: it only darkens and shows its label. */
+  .dp-person:hover .dp-person-photo::after,
+  .dp-person:focus-visible .dp-person-photo::after {
+    opacity: 1;
   }
 
-  @media (hover: none) {
-    .dp-person-reveal {
-      display: none;
+  .dp-person:hover .dp-person-badge,
+  .dp-person:focus-visible .dp-person-badge {
+    opacity: 1;
+    transform: none;
+  }
+
+  @media (hover: hover) {
+    a.dp-person:hover .dp-person-name {
+      color: rgb(var(--accent));
     }
   }
 
@@ -2971,24 +2972,35 @@
   }
 
   /* ---- The satellite that follows the reader down the page ---- */
-  /* A column in the left margin, the height of everything below the cover.
-     Where the window is wide enough it sits just outside the content; on
-     narrower screens it takes the gutter and passes behind the text. */
+  /* A lane in the left margin, the height of everything below the cover.
+     The lane is kept clear of text at every width: where the window has a
+     wide enough margin the lane sits in it, and where it has not (phones,
+     tablets, small laptops) the content moves right to make room for it. */
+  .dp-orbits {
+    --dp-lane: 2.75rem;
+  }
+
   .dp-sat-layer {
     position: absolute;
     top: 0;
     bottom: 0;
-    left: max(0px, calc((100% - 80rem) / 2 + var(--gutter) - 6.5rem));
+    left: max(0px, calc((100% - 80rem) / 2 + var(--gutter) - var(--dp-lane)));
     z-index: -1;
-    width: 4rem;
+    width: var(--dp-lane);
     pointer-events: none;
+  }
+
+  /* The content starts no closer to the left edge than the end of the lane. */
+  .dp-orbits > section > .gutter {
+    /* 100vw counts the scrollbar; the half rem covers it. */
+    padding-left: max(var(--gutter), calc(var(--dp-lane) + 0.5rem - max(0px, (100vw - 80rem) / 2)));
   }
 
   .dp-sat {
     position: absolute;
     top: 0;
     left: 0;
-    width: 2.5rem;
+    width: 1.75rem;
     will-change: transform;
     /* A light navy shadow behind the cube, falling to the left like the
        portraits'. */
@@ -3027,8 +3039,18 @@
   }
 
   @media (min-width: 768px) {
-    .dp-sat-layer {
-      width: 6.5rem;
+    .dp-orbits {
+      --dp-lane: 5rem;
+    }
+
+    .dp-sat {
+      width: 2.75rem;
+    }
+  }
+
+  @media (min-width: 1280px) {
+    .dp-orbits {
+      --dp-lane: 6.5rem;
     }
 
     .dp-sat {
@@ -3082,50 +3104,6 @@
     .dp-word:hover {
       transform: none;
     }
-  }
-
-  /* ---- Team: leaning portraits with a navy shadow ---- */
-  /* Same grid and height as before, in a parallelogram: the top and the base
-     stay horizontal and the sides lean a little to the left, with the shadow
-     falling the same way. Everything inside leans back by the same angle, so
-     the person and the text stay upright. */
-  .dp-v2 {
-    --dp-lean: 6deg;
-  }
-
-  .dp-v2 .dp-person-photo {
-    margin-inline: 0.5rem;
-    transform: skewX(var(--dp-lean));
-    box-shadow: -10px 12px 22px -8px rgb(var(--dp-navy-shadow) / 0.4);
-  }
-
-  /* Wider than the frame, so the leaning edges never show a gap. */
-  .dp-v2 .dp-person-img {
-    transform: skewX(calc(var(--dp-lean) * -1)) scale(1.14);
-  }
-
-  .dp-v2 .dp-person-mono {
-    transform: skewX(calc(var(--dp-lean) * -1));
-  }
-
-  .dp-v2 .dp-person-reveal {
-    padding-inline: 1.5rem;
-    transform: skewX(calc(var(--dp-lean) * -1)) translateY(8px);
-  }
-
-  @media (hover: hover) {
-    .dp-v2 .dp-person:hover .dp-person-img {
-      transform: skewX(calc(var(--dp-lean) * -1)) scale(1.2);
-    }
-
-    .dp-v2 .dp-person:hover .dp-person-reveal {
-      transform: skewX(calc(var(--dp-lean) * -1));
-    }
-  }
-
-  /* The name and role line up with the photograph's base. */
-  .dp-v2 :is(.dp-person-name, .dp-person-role, .dp-person-studies) {
-    padding-inline: 0.5rem;
   }
 
   /* ---- Its part of the system: the role as a subtitle, then boxes ---- */
@@ -3208,6 +3186,362 @@
   @media (prefers-reduced-motion: reduce) {
     .dp-box:hover {
       transform: none;
+    }
+  }
+
+  /* ---- Testimonials: a locked box, a silver key, three postcards ---- */
+  .tm-title-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 1.25rem;
+  }
+
+  .tm-lede {
+    max-width: 34rem;
+    margin-top: 1rem;
+    font-size: clamp(1rem, 1.2vw, 1.125rem);
+    line-height: 1.55;
+    color: rgb(var(--fg-muted));
+  }
+
+  /* The key: held and dragged down onto the box. */
+  .tm-key {
+    position: relative;
+    z-index: 5;
+    display: grid;
+    place-items: center;
+    padding: 0.5rem;
+    border-radius: 999px;
+    cursor: grab;
+    touch-action: none;
+    filter: drop-shadow(0 3px 4px rgb(18 41 107 / 0.3));
+    transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  .tm-key:hover:not(.is-dragging):not(.is-used) {
+    transform: rotate(-12deg);
+  }
+
+  .tm-key.is-dragging {
+    z-index: 50;
+    cursor: grabbing;
+    transition: none;
+  }
+
+  .tm-key.is-used {
+    opacity: 0;
+    cursor: default;
+    transition:
+      transform 0.45s cubic-bezier(0.16, 1, 0.3, 1),
+      opacity 0.3s ease 0.3s;
+  }
+
+  .tm-stage {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin-top: 2.5rem;
+  }
+
+  /* The box: a dark blue case with brushed metal fittings. A body, a lid
+     that lifts when the lock gives, a hasp the padlock hangs from, steel
+     corner guards, an engraved plate, and a darker base for depth. */
+  .tm-box {
+    position: relative;
+    width: min(21rem, 100%);
+    height: 12rem;
+    margin-bottom: 0.75rem;
+    border-radius: 0.9rem;
+    cursor: default;
+    /* The shadow it casts on the page. */
+    filter: drop-shadow(0 26px 22px rgb(12 23 40 / 0.35));
+  }
+
+  .tm[data-open] .tm-box {
+    cursor: pointer;
+  }
+
+  .tm[data-open] .tm-box:focus-visible {
+    outline: 2px solid rgb(var(--accent));
+    outline-offset: 6px;
+  }
+
+  .tm-box-body {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    border: 1px solid #0a1630;
+    border-radius: inherit;
+    background:
+      /* Fine vertical grain, like brushed paint on metal. */
+      repeating-linear-gradient(90deg, rgb(255 255 255 / 0.025) 0 1px, transparent 1px 4px),
+      /* Light from above, falling off toward the base. */
+      linear-gradient(180deg, #1e3f8f 0%, #15307a 40%, #0f2257 78%, #0a1838 100%);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.18),
+      inset 0 -10px 0 #081430,
+      inset 0 -11px 0 rgb(255 255 255 / 0.06),
+      inset 8px 0 14px -10px rgb(255 255 255 / 0.18),
+      inset -8px 0 14px -10px rgb(0 0 0 / 0.5);
+  }
+
+  /* The engraved plate on the front. */
+  .tm-plate {
+    position: absolute;
+    left: 50%;
+    bottom: 1.6rem;
+    padding: 0.3rem 0.75rem;
+    border: 1px solid #6f7a87;
+    border-radius: 0.25rem;
+    background: linear-gradient(180deg, #e9edf2, #b7bfc9 60%, #9ba4af);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.8),
+      0 1px 2px rgb(0 0 0 / 0.4);
+    font-family: var(--font-display), system-ui, sans-serif;
+    font-size: 0.5625rem;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    /* Cut into the plate: dark letters with a light edge below. */
+    color: #4a5563;
+    text-shadow: 0 1px 0 rgb(255 255 255 / 0.7);
+    transform: translateX(-50%);
+  }
+
+  /* The lid: the top third of the case, with a seam below it. */
+  .tm-box-lid {
+    position: absolute;
+    inset: 0 0 auto;
+    z-index: 1;
+    height: 34%;
+    border: 1px solid #0a1630;
+    border-radius: 0.9rem 0.9rem 0.3rem 0.3rem;
+    background:
+      repeating-linear-gradient(90deg, rgb(255 255 255 / 0.025) 0 1px, transparent 1px 4px),
+      linear-gradient(180deg, #2a52ad 0%, #1d3f8f 55%, #163379 100%);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.28),
+      inset 0 -2px 0 rgb(0 0 0 / 0.35),
+      0 3px 5px -2px rgb(0 0 0 / 0.55);
+    transform-origin: 6% 100%;
+    transition: transform 0.6s cubic-bezier(0.34, 1.4, 0.64, 1) 0.15s;
+  }
+
+  /* The hasp: a steel plate with two screws, where the padlock hangs. */
+  .tm-hasp {
+    position: absolute;
+    left: 50%;
+    bottom: -0.55rem;
+    width: 2.6rem;
+    height: 1.35rem;
+    border: 1px solid #5e6975;
+    border-radius: 0.3rem;
+    background:
+      radial-gradient(circle at 22% 50%, #6f7a87 0 1.6px, #e9edf2 2.2px, transparent 2.6px),
+      radial-gradient(circle at 78% 50%, #6f7a87 0 1.6px, #e9edf2 2.2px, transparent 2.6px),
+      linear-gradient(180deg, #eef1f5, #b9c1cb 60%, #949eaa);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.8),
+      0 2px 3px rgb(0 0 0 / 0.45);
+    transform: translateX(-50%);
+  }
+
+  /* Steel guards on the four corners, each with a rivet. */
+  .tm-corner {
+    position: absolute;
+    z-index: 2;
+    width: 1.5rem;
+    height: 1.5rem;
+    background:
+      radial-gradient(circle at 60% 60%, #f4f7fa 0 1px, #8a94a0 1.6px, transparent 2.4px),
+      linear-gradient(135deg, #f1f4f8, #b9c1cb 55%, #7d8793);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.7),
+      0 1px 2px rgb(0 0 0 / 0.5);
+    pointer-events: none;
+  }
+
+  .tm-corner--tl {
+    top: -1px;
+    left: -1px;
+    border-radius: 0.9rem 0.2rem 0.2rem 0.2rem;
+    clip-path: polygon(0 0, 100% 0, 100% 40%, 40% 40%, 40% 100%, 0 100%);
+  }
+
+  .tm-corner--tr {
+    top: -1px;
+    right: -1px;
+    border-radius: 0.2rem 0.9rem 0.2rem 0.2rem;
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 60% 100%, 60% 40%, 0 40%);
+  }
+
+  .tm-corner--bl {
+    bottom: -1px;
+    left: -1px;
+    border-radius: 0.2rem 0.2rem 0.2rem 0.9rem;
+    clip-path: polygon(0 0, 40% 0, 40% 60%, 100% 60%, 100% 100%, 0 100%);
+  }
+
+  .tm-corner--br {
+    right: -1px;
+    bottom: -1px;
+    border-radius: 0.2rem 0.2rem 0.9rem 0.2rem;
+    clip-path: polygon(60% 0, 100% 0, 100% 100%, 0 100%, 0 60%, 60% 60%);
+  }
+
+  /* The guards on the lid go up with it. */
+  .tm[data-open] :is(.tm-corner--tl, .tm-corner--tr) {
+    opacity: 0;
+    transition: opacity 0.2s ease 0.15s;
+  }
+
+  /* Inside the case: a dark well with light coming up out of it, seen
+     once the lid lifts. */
+  .tm-box-mouth {
+    position: absolute;
+    inset: 0 0 auto;
+    z-index: 1;
+    height: 34%;
+    border-radius: 0.9rem 0.9rem 0 0;
+    background:
+      radial-gradient(70% 90% at 50% 100%, rgb(var(--lisat-blue-soft) / 0.85), transparent 70%),
+      linear-gradient(180deg, #040b1c, #0a1838);
+    box-shadow: inset 0 3px 6px rgb(0 0 0 / 0.7);
+    opacity: 0;
+    transition: opacity 0.4s ease 0.25s;
+  }
+
+  .tm-lock {
+    position: absolute;
+    top: calc(34% + 0.15rem);
+    left: 50%;
+    z-index: 3;
+    filter: drop-shadow(0 4px 5px rgb(0 0 0 / 0.45));
+    transform: translate(-50%, -18%);
+    transform-origin: 50% 10%;
+    transition:
+      transform 0.5s cubic-bezier(0.55, 0, 0.9, 0.4) 0.1s,
+      opacity 0.35s ease 0.25s;
+  }
+
+  .tm-lock-shackle {
+    transform-box: fill-box;
+    transition: transform 0.2s ease;
+  }
+
+  .tm[data-open] .tm-lock-shackle {
+    transform: translateY(-6px);
+  }
+
+  .tm[data-open] .tm-lock {
+    opacity: 0;
+    transform: translate(-50%, 70%) rotate(22deg);
+  }
+
+  .tm[data-open] .tm-box-lid {
+    transform: translateY(-62%) rotate(-12deg);
+  }
+
+  .tm[data-open] .tm-box-mouth {
+    opacity: 1;
+  }
+
+  /* Closing runs the other way: the lid waits for the cards to be back in. */
+  .tm:not([data-open]) .tm-box-lid {
+    transition-delay: 0s;
+  }
+
+  .tm-hint {
+    margin-top: 1rem;
+    font-family: var(--font-display), system-ui, sans-serif;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: rgb(var(--fg-faint));
+  }
+
+  /* The postcards: they start at the box (--from, set by the component) and
+     fly to their place in the row, one after another. */
+  .tm-cards {
+    display: grid;
+    gap: 1.5rem;
+    width: 100%;
+    margin-top: 2.5rem;
+  }
+
+  .tm-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 2rem;
+    min-height: 12rem;
+    padding: 2rem 2rem 1.75rem;
+    border-radius: 1.25rem;
+    background-color: rgb(var(--lisat-ice));
+    box-shadow: 0 16px 30px -22px rgb(18 41 107 / 0.55);
+    opacity: 0;
+    transform: var(--from, translateY(-3rem) scale(0.2));
+  }
+
+  /* The dashed line just inside the edge, like a postcard's stamp border. */
+  .tm-card::before {
+    content: '';
+    position: absolute;
+    inset: 0.6rem;
+    border: 2px dashed rgb(var(--lisat-blue) / 0.6);
+    border-radius: 0.8rem;
+    pointer-events: none;
+  }
+
+  .tm-cards[data-out] .tm-card {
+    opacity: 1;
+    transform: none;
+    transition:
+      transform 0.8s cubic-bezier(0.22, 1.2, 0.36, 1) calc(0.45s + var(--i) * 0.14s),
+      opacity 0.25s ease calc(0.45s + var(--i) * 0.14s);
+  }
+
+  /* On a click on the open box they fly back in, the last one first. */
+  .tm-cards[data-closing] .tm-card {
+    transition:
+      transform 0.5s cubic-bezier(0.55, 0, 0.9, 0.4) calc(var(--r) * 0.07s),
+      opacity 0.2s ease calc(0.3s + var(--r) * 0.07s);
+  }
+
+  .tm-msg {
+    font-size: 1.0625rem;
+    line-height: 1.55;
+    color: rgb(var(--fg));
+  }
+
+  .tm-name {
+    align-self: flex-end;
+    font-family: var(--font-display), system-ui, sans-serif;
+    font-size: 0.9375rem;
+    font-weight: 700;
+    color: rgb(var(--accent));
+  }
+
+  @media (min-width: 768px) {
+    .tm-cards {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 2rem;
+      margin-top: 3rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .tm-key,
+    .tm-box-lid,
+    .tm-box-mouth,
+    .tm-lock,
+    .tm-cards[data-out] .tm-card,
+    .tm-cards[data-closing] .tm-card {
+      transition: none;
     }
   }
 

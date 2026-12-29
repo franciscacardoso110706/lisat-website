@@ -113,7 +113,7 @@ export function ScrollSatellite() {
         </svg>
       </div>
       <div ref={sat} className="dp-sat">
-        <Image src="/images/departments/cubesat.png" alt="" width={320} height={288} sizes="80px" />
+        <Image src="/images/departments/cubesat.webp" alt="" width={240} height={230} sizes="80px" />
       </div>
     </div>
   )
