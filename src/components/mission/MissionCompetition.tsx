@@ -47,7 +47,7 @@ export function MissionCompetition() {
               <dd className="cp-fact">{competition.organiser}</dd>
             </div>
             <div>
-              <dt className="eyebrow text-brand-soft">Teams competing</dt>
+              <dt className="eyebrow text-brand-soft">Finalists</dt>
               <dd className="cp-fact tabular">{competition.teams}</dd>
             </div>
           </dl>

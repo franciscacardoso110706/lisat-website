@@ -1,0 +1,73 @@
+/* LISAT · Mission · chapter 01. Every class starts with "mo-", so nothing else on the site is affected. */
+.mo { position: relative; height: 340vh; background: #070c1a; color: #fff; font-family: var(--font-display), Montserrat, sans-serif; }
+.mo .mo-stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; isolation: isolate; }
+.mo .mo-stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; }
+.mo-nogl .mo-stage { background: #070c1a url(/images/mission/opening/poster.jpg) 70% 50% / cover; }
+.mo-nogl .mo-stage canvas { display: none; }
+
+/* Keeps the words readable over the Earth without a box behind them. */
+.mo .mo-stage::after { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  background: linear-gradient(90deg, rgba(6,10,24,.72) 0%, rgba(6,10,24,.42) 34%, rgba(6,10,24,0) 60%); }
+
+.mo-copy { position: absolute; z-index: 2; left: clamp(20px, 4vw, 64px); right: 20px; top: 0; bottom: 0; pointer-events: none; }
+.mo-beat { position: absolute; left: 0; top: 50%; margin-top: 2.5vh; width: min(100%, 47vw); }
+.mo-beat > div { transform: translateY(-50%); }
+.mo-beat:not(:first-child) { visibility: hidden; opacity: 0; }
+
+.mo-label { margin: 0 0 24px; color: #9dbbff; } /* type: .section-label (globals.css) */
+.mo-title, .mo-line { margin: 0; font-weight: 800; text-transform: uppercase; letter-spacing: -.03em; text-wrap: balance; }
+.mo-beat:first-child { width: min(100%, 66vw); } /* room for "Than we can watch." on one line */
+.mo-title { white-space: nowrap; font-size: clamp(40px, 5.5vw, 100px); line-height: 1; }
+.mo-line { font-size: clamp(32px, 4vw, 72px); line-height: 1.04; }
+.mo-title b, .mo-line b { font-weight: inherit; color: #6f9dff; }
+.mo-text { margin: 26px 0 0; max-width: 31em; font-size: 17px; line-height: 1.625; color: rgba(234,241,251,.86); }
+
+.mo-row { display: block; overflow: hidden; padding: .06em 0 .04em; margin: -.05em 0; }
+.mo-row > span { display: block; transform: translateY(112%); }
+.mo-row-2 { --d: .27s; }
+.mo-text { --d: .7s; }
+.mo-label, .mo-text { opacity: 0; }
+.mo-in .mo-row > span { transform: none; transition: transform 1.1s cubic-bezier(.2,.7,.2,1) var(--d, .15s); }
+.mo-in .mo-label, .mo-in .mo-text { opacity: 1; transition: opacity .9s ease var(--d, .1s); }
+
+.mo-hint { position: absolute; z-index: 2; bottom: 28px; margin: 0; font-size: 12px; color: rgba(234,241,251,.72); }
+.mo-hint { left: clamp(20px, 4vw, 64px); display: flex; align-items: center; gap: 12px; font-weight: 600; }
+.mo-hint i { position: relative; width: 1.5px; height: 34px; overflow: hidden; background: rgba(234,241,251,.25); }
+.mo-hint i::after { content: ""; position: absolute; inset: 0; background: #fff; animation: mo-drop 2.4s cubic-bezier(.6,0,.2,1) infinite; }
+@keyframes mo-drop { from { transform: translateY(-100%); } to { transform: translateY(100%); } }
+
+/* The next, light chapter arrives as a horizon: same curve and same blue air as the Earth above. */
+.mo-horizon { position: absolute; z-index: 3; left: 50%; bottom: -1px; width: 130%; height: clamp(70px, 13vh, 150px); transform: translate3d(-50%, 100%, 0); opacity: 0;
+  background: var(--mo-next, #fcfcfa); border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+  box-shadow: 0 -1px 5px rgba(190,216,255,.95), 0 -5px 26px rgba(76,130,247,.8), 0 -22px 90px rgba(46,97,211,.6); }
+
+@media (max-aspect-ratio: 9/10) {
+  .mo { height: 300vh; }
+  .mo .mo-stage::after { background: linear-gradient(180deg, rgba(6,10,24,.74) 0%, rgba(6,10,24,.4) 40%, rgba(6,10,24,0) 58%); }
+  .mo-beat, .mo-beat:first-child { top: calc(var(--header-height, 110px) + 26px); margin-top: 0; width: 100%; }
+  .mo-beat > div { transform: none; }
+  .mo-line { max-width: 11.5em; }
+  .mo-label { margin-bottom: 16px; }
+  .mo-title { font-size: clamp(22px, calc((100vw - 40px) / 12), 76px); } /* "Than we can watch." stays on one line */
+  .mo-line { font-size: clamp(30px, 8.4vw, 60px); }
+  .mo-text { margin-top: 16px; font-size: 16px; }
+  .mo-hint span { display: none; }
+}
+@media (max-height: 620px) and (min-aspect-ratio: 9/10) {
+  .mo-title { font-size: clamp(32px, 9.5vh, 60px); } .mo-line { font-size: clamp(28px, 8vh, 50px); }
+  .mo-beat { margin-top: 6vh; } .mo-text { margin-top: 14px; font-size: 15px; } .mo-label { margin-bottom: 12px; } .mo-hint { display: none; }
+}
+
+/* Reduced motion: one still picture with the ring open, and all the words. */
+.mo-still { height: auto; }
+.mo-still .mo-stage { position: relative; height: auto; min-height: 100svh; }
+.mo-still .mo-copy { position: relative; inset: auto; margin: 0 clamp(20px, 4vw, 64px); padding: calc(var(--header-height, 137px) + 40px) 0 110px; }
+.mo-still .mo-beat { position: static; margin: 0 0 40px; opacity: 1; visibility: visible; }
+.mo-still .mo-beat > div { transform: none; }
+.mo-still .mo-line { font-size: clamp(24px, 2.4vw, 38px); }
+.mo-still .mo-row > span, .mo-still .mo-label, .mo-still .mo-text { transform: none; opacity: 1; transition: none; }
+.mo-still .mo-hint, .mo-still .mo-horizon { display: none; }
+@media (max-aspect-ratio: 9/10) {
+  .mo-still .mo-copy { padding: calc(var(--header-height, 110px) + 26px) 0 calc(92vw + 110px); }
+  .mo-still .mo-beat { margin-bottom: 28px; }
+}
