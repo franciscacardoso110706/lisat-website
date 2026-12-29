@@ -39,4 +39,6 @@ export const portraitFaces: Record<string, [number, number, number]> = {
   '0284f15c1c978c26af49e560f65ac0baa3fb3d50': [0.4983, 0.2534, 0.2867],
   '0dd8e5b9cee9a35b92940e3b8098070d31a4ef18': [0.4952, 0.2332, 0.2219],
   'da417e057656dd53e6847ca01e308a3e21e79f68': [0.4622, 0.2478, 0.1984],
+  'a7f86b753a5e5d503a512dda0edcc2070547d0b1': [0.5150, 0.3300, 0.1900],
+  '5f886b8a3c40bee572c07b09c12c5ca9b23cc49d': [0.5060, 0.1890, 0.2550],
 }
