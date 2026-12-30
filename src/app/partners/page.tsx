@@ -58,7 +58,7 @@ export default async function PartnersPage() {
       <section className="pt-hero tone-void">
         <div className="blur-hero-photo" aria-hidden="true">
           <Image
-            src="/images/updates/smallsat-06.jpg"
+            src="/images/updates/smallsat-2026-06.jpg"
             alt=""
             fill
             priority

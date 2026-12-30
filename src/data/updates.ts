@@ -22,8 +22,8 @@ export const updates: Update[] = [
       'From May 26 to 28, LISAT attended SmallSat Europe 2026 in Amsterdam, the largest small satellite conference in Europe. A milestone that brought our team closer to the people, companies, and ideas shaping the future of the space industry.',
     readingMinutes: 5,
     cover: {
-      src: '/images/updates/smallsat-01.jpg',
-      alt: 'SmallSat Europe 2026',
+      src: '/images/updates/smallsat-2026-06.jpg',
+      alt: 'The LISAT team at SmallSat Europe 2026',
     },
     body: [
       'LISAT attended SmallSat Europe 2026 in Amsterdam, the largest small satellite conference in Europe.',
@@ -36,11 +36,23 @@ export const updates: Update[] = [
       '— Pedro Baptista',
     ],
     gallery: [
-      { src: '/images/updates/smallsat-02.jpg', alt: 'LISAT presenting the project in Amsterdam' },
-      { src: '/images/updates/smallsat-03.jpg', alt: 'LISAT at RAI Amsterdam' },
-      { src: '/images/updates/smallsat-04.jpg', alt: 'SmallSat Europe 2026 event floor' },
-      { src: '/images/updates/smallsat-05.jpg', alt: 'LISAT members networking with space industry professionals' },
-      { src: '/images/updates/smallsat-06.jpg', alt: 'LISAT at SmallSat Europe 2026' },
+      { src: '/images/updates/smallsat-2026-02.jpg', alt: 'LISAT on the SmallSat Europe 2026 floor in Amsterdam' },
+      {
+        src: '/images/updates/smallsat-2026-03.jpg',
+        alt: 'A LISAT member reading through industry material',
+        position: '35% center',
+      },
+      {
+        src: '/images/updates/smallsat-2026-01-wide.jpg',
+        alt: 'Brochures and the show daily from SmallSat Europe 2026',
+        position: '58% center',
+      },
+      { src: '/images/updates/smallsat-2026-05.jpg', alt: 'LISAT members taking notes with space industry professionals' },
+      {
+        src: '/images/updates/smallsat-2026-04.jpg',
+        alt: 'LISAT members at an exhibitor stand',
+        position: 'center 40%',
+      },
     ],
   },
   {
@@ -77,8 +89,9 @@ export const updates: Update[] = [
       'LISAT’s Recruitment 2026 cycle is now complete, marking another important moment in the project’s growth and in the arrival of a new generation of candidates interested in joining the team.',
     readingMinutes: 3,
     cover: {
-      src: '/images/updates/recruitment26-01.jpg',
-      alt: 'Your Journey Starts Here - Recruitment 2026',
+      src: '/images/updates/recruitment26-02.jpg',
+      alt: 'A LISAT member under the departures board at Lisbon airport',
+      position: 'center 59%',
     },
     body: [
       'Our 2026 intake reached an important milestone with 75 applications, bringing together candidates from several academic backgrounds and universities across Portugal.',
@@ -99,7 +112,7 @@ export const updates: Update[] = [
       'On March 11, LISAT celebrated its second anniversary. Two years of ambition, teamwork, learning, and progress towards building Lisbon’s next satellite.',
     readingMinutes: 4,
     cover: {
-      src: '/images/updates/2years-01.jpg',
+      src: '/images/updates/2years-01-wide.jpg',
       alt: 'LISAT 2 years',
     },
     body: [
@@ -278,6 +291,7 @@ export const updates: Update[] = [
     cover: {
       src: '/images/updates/bootcamp-01.jpg',
       alt: 'Bootcamp Recap',
+      position: 'center 26%',
     },
     body: [
       'Throughout the event, we had sessions with the Portuguese Space Agency, ANACOM, NOVASPACE, IST NanoSat Lab, and D-Orbit, which allowed us to clarify several issues related to all areas of our team\'s activity. It was at this event that we took an important step towards our goals.',
@@ -473,8 +487,9 @@ export const updates: Update[] = [
       'On November 18th, our team visited the facilities of Thales Portugal in Paço de Arcos to learn more about the operations of one of our key partners.',
     readingMinutes: 4,
     cover: {
-      src: '/images/updates/thales-01.jpg',
-      alt: 'Thales visit',
+      src: '/images/updates/thales-v2-01.jpg',
+      alt: 'The LISAT team with Thales Portugal staff',
+      position: 'center 45%',
     },
     body: [
       'The activity began with a demonstration of Tacticos, a combat management system designed to serve maritime security operations, followed by a demonstration of an air traffic control simulator developed for an airport control tower.',
@@ -484,11 +499,10 @@ export const updates: Update[] = [
       '— LISAT Team',
     ],
     gallery: [
-      { src: '/images/updates/thales-02.jpg', alt: 'LISAT team with Thales staff' },
-      { src: '/images/updates/thales-03.jpg', alt: 'Air traffic control simulator' },
-      { src: '/images/updates/thales-04.jpg', alt: 'Tacticos system demonstration' },
-      { src: '/images/updates/thales-05.jpg', alt: 'Briefing with Thales team' },
-      { src: '/images/updates/thales-06.jpg', alt: 'Thales Portugal headquarters, exterior' },
+      { src: '/images/updates/thales-v2-02.jpg', alt: 'LISAT members at the air traffic control simulator' },
+      { src: '/images/updates/thales-v2-03.jpg', alt: 'Thales visitor lanyard, notebook and pen' },
+      { src: '/images/updates/thales-v2-04.jpg', alt: 'LISAT members during a presentation at Thales' },
+      { src: '/images/updates/thales-v2-05.jpg', alt: 'Briefing with the Thales team' },
     ],
   },
   {
