@@ -57,3 +57,5 @@
   .mb-hint { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { .mb * { transition-duration: .01s !important; transition-delay: 0s !important; } }
+/* Touch screens: a finger-sized area for "Explore the mission"; nothing on screen changes. */
+@media (pointer: coarse) { .mb-link { position: relative; } .mb-link::after { content: ""; position: absolute; inset: -4px 0; } }

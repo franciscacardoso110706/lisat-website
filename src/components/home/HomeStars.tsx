@@ -30,8 +30,6 @@ const ROOM = 800
 const EDGE = 16
 /** The slow circle it drifts in, in pixels, and how long one takes, in seconds. */
 const DRIFT = { radius: 2.6, seconds: 24 }
-/** How much of the letters' own drift with the pointer it lags behind by. */
-const PARALLAX = 0.3
 
 type Star = { x: number; y: number; r: number; o: number; speed: number; phase: number; big: boolean }
 
@@ -66,17 +64,14 @@ function drawStar(ctx: CanvasRenderingContext2D, s: Star, light: number) {
 
 /**
  * The stars, drifting and twinkling while `running()` says so, and drawn once
- * otherwise (and again whenever their size changes). `offset()` moves the
- * whole sky, in pixels.
+ * otherwise (and again whenever their size changes).
  */
 export function StarSky({
   className,
   running,
-  offset,
 }: {
   className: string
   running: () => boolean
-  offset?: () => readonly [number, number]
 }) {
   const ref = useRef<HTMLCanvasElement>(null)
   /** The stars that keep still, drawn once, and the few that twinkle. */
@@ -114,10 +109,9 @@ export function StarSky({
 
     const { still, twinkling } = sky.current!
     const turn = (time / 1000 / DRIFT.seconds) * Math.PI * 2
-    const [dx, dy] = offset ? offset() : [0, 0]
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
     ctx.clearRect(0, 0, w, h)
-    ctx.translate(Math.cos(turn) * DRIFT.radius + dx - EDGE, Math.sin(turn) * DRIFT.radius + dy - EDGE)
+    ctx.translate(Math.cos(turn) * DRIFT.radius - EDGE, Math.sin(turn) * DRIFT.radius - EDGE)
     ctx.drawImage(still, 0, 0, w + EDGE * 2, h + EDGE * 2)
     for (const s of twinkling) {
       drawStar(ctx, s, 0.75 + 0.25 * Math.sin((time / 1000) * s.speed + s.phase))
@@ -133,13 +127,6 @@ export function StarSky({
 
 /** The sky in the hero's letters, until the photograph covers it. */
 export function HomeStars() {
-  const { photo, driftX, driftY } = useHero()
-  return (
-    <StarSky
-      className="hm-hero-sky"
-      running={() => photo.get() < 1}
-      // The letters move by -drift with the pointer; the sky, by a little less.
-      offset={() => [-driftX.get() * (1 - PARALLAX), -driftY.get() * (1 - PARALLAX)]}
-    />
-  )
+  const { photo } = useHero()
+  return <StarSky className="hm-hero-sky" running={() => photo.get() < 1} />
 }
