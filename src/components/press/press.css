@@ -174,7 +174,7 @@ a:hover > .pr-arrow, button:hover > .pr-arrow, a:focus-visible > .pr-arrow, .pr-
 /* ---------- 06 Contact ---------- */
 .pr-contact { position: relative; overflow: hidden; background: var(--pr-blue); color: #fff; }
 .pr-contact .pr-label { color: #cfe0ff; }
-.pr-contact .pr-h2 b { color: var(--pr-night); }
+.pr-contact .pr-h2 b { color: #7FA9EB; }
 .pr-contact .pr-text { color: rgba(255,255,255,.86); }
 .pr-contact .pr-btn { background: #fff; border-color: #fff; color: var(--pr-blue) !important; }
 .pr-contact .pr-btn:hover { background: var(--pr-mist); }
@@ -324,7 +324,7 @@ a:hover > .pr-arrow, button:hover > .pr-arrow, a:focus-visible > .pr-arrow, .pr-
 
 /* Contact: full-width blue band, straight into the footer */
 .pr-contact { border-radius: 32px 32px 0 0; padding: clamp(96px, 14vh, 160px) 0 clamp(110px, 16vh, 180px); }
-.pr-contact .pr-h2 b { color: #0C1728; }
+.pr-contact .pr-h2 b { color: #7FA9EB; }
 
 @media (max-width: 1080px) {
   .pr-brief-sec .pr-fact:nth-child(4n+1) .pr-front, .pr-brief-sec .pr-fact:nth-child(4n) .pr-front { background: rgba(234,241,251,.08); color: #fff; box-shadow: inset 0 0 0 1px rgba(234,241,251,.14); }
@@ -426,3 +426,107 @@ a:hover > .pr-arrow, button:hover > .pr-arrow, a:focus-visible > .pr-arrow, .pr-
 @media (max-width: 600px) { .pr-fact-big { font-size: min(34px, 21cqi); } .pr-fact-big.pr-fact-long { font-size: min(30px, 15.5cqi); } }
 .pr-fact-big, .pr-fact-big.pr-fact-long { font-size: min(46px, 15.5cqi); letter-spacing: -.04em; }
 @media (max-width: 600px) { .pr-fact-big, .pr-fact-big.pr-fact-long { font-size: min(30px, 15.5cqi); } }
+
+/* ---------- v7: plain filters, centred text ---------- */
+.pr-tile, .pr-tile:nth-child(odd), .pr-tile:nth-child(even), .pr-mistband .pr-tile:nth-child(even) {
+  display: inline-flex; align-items: center; justify-content: center; gap: 0; height: 44px; padding: 0 20px; line-height: 1; white-space: nowrap; }
+.pr-filters { justify-content: flex-start; }
+
+/* ---------- v7: Get in touch (press + general contact) ---------- */
+.pr-contact { padding: clamp(80px, 11vh, 128px) 0 clamp(88px, 12vh, 136px); }
+.pr-contact-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(40px, 6vw, 112px); align-items: start; }
+.pr-contact .pr-text { max-width: 26em; }
+.pr-contact-mail { display: inline-block; margin-top: 28px; font-size: clamp(22px, 2vw, 30px); font-weight: 700; letter-spacing: -.02em; color: #fff !important; text-decoration: none;
+  background: linear-gradient(currentColor, currentColor) 0 100% / 0 2px no-repeat; padding-bottom: 4px; transition: background-size .5s var(--pr-ease); }
+.pr-contact-mail:hover, .pr-contact-mail:focus-visible { background-size: 100% 2px; }
+.pr-contact-info { display: grid; gap: 14px; margin: 36px 0 0; padding: 24px 0 0; border-top: 1.5px solid rgba(255,255,255,.22); }
+.pr-contact-info > div { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 16px; align-items: baseline; }
+.pr-contact-info dt { font-size: 14px; font-weight: 700; letter-spacing: -.01em; color: rgba(255,255,255,.7); }
+.pr-contact-info dd { margin: 0; font-size: 15px; line-height: 1.55; color: #fff; }
+.pr-contact-info a { color: #fff !important; text-decoration: underline; text-decoration-color: rgba(255,255,255,.4); text-underline-offset: 3px; }
+.pr-contact-info a:hover { text-decoration-color: #fff; }
+.pr-routes-head { margin: 0 0 16px; font-size: 18px; font-weight: 700; letter-spacing: -.01em; color: #fff; }
+.pr-routes { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.pr-route { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "name go" "text go"; gap: 6px 20px; align-items: center;
+  padding: 22px 24px; border-radius: 12px; background: #fff; color: var(--pr-ink) !important; text-decoration: none;
+  transition: transform .4s var(--pr-ease), box-shadow .4s var(--pr-ease); }
+.pr-route:hover, .pr-route:focus-visible { transform: translateY(-2px); box-shadow: 0 18px 40px -20px rgba(7,12,26,.55); }
+.pr-route-name { grid-area: name; font-size: 18px; font-weight: 700; letter-spacing: -.01em; }
+.pr-route-text { grid-area: text; font-size: 15px; line-height: 1.5; color: var(--pr-muted); }
+.pr-route-go { grid-area: go; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--pr-mist); color: var(--pr-blue); transition: background .3s, color .3s; }
+.pr-route:hover .pr-route-go { background: var(--pr-blue); color: #fff; }
+.pr-route-go .pr-arrow { width: 18px; height: 12px; }
+#press-contact { scroll-margin-top: var(--header-height, 137px); }
+@media (max-width: 860px) { .pr-contact-grid { grid-template-columns: 1fr; } }
+@media (max-width: 600px) {
+  .pr-contact-info > div { grid-template-columns: 1fr; gap: 2px; }
+  .pr-route { padding: 18px 18px; }
+  .pr-route-name { font-size: 16px; }
+  .pr-route-go { width: 38px; height: 38px; }
+}
+.pr-contact .pr-route-go svg { position: static; width: 18px; height: 12px; transform: none; right: auto; top: auto; bottom: auto; }
+.pr-contact .pr-route:hover .pr-route-go svg { transform: translateX(3px); }
+@media (max-width: 600px) { .pr-contact { padding: 64px 0 72px; } }
+
+/* ---------- v8: balanced opening + LISAT-01 passing over Lisbon ---------- */
+.pr-hero { justify-content: center; min-height: min(100svh, 920px); padding-top: calc(var(--header-height, 137px) + clamp(24px, 5vh, 56px)); padding-bottom: clamp(96px, 14vh, 150px); }
+.pr-hero .pr-wrap { max-width: none; }
+.pr-orbit-svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.pr-orbit-path { fill: none; stroke: rgba(157,187,255,.28); stroke-width: 1.2; stroke-dasharray: 2 7; vector-effect: non-scaling-stroke; }
+.pr-orbit-trail { fill: none; stroke: #9dbbff; stroke-width: 2; stroke-linecap: round; vector-effect: non-scaling-stroke; opacity: .9; }
+.pr-sat-core { fill: #fff; }
+.pr-sat-halo { fill: rgba(111,157,255,.35); }
+.pr-sat-ring { fill: rgba(46,97,211,.12); stroke: #6f9dff; stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+.pr-lisbon i { animation: none; }
+.pr-lisbon.pr-hit i { animation: pr-ping 2.6s cubic-bezier(.2,.7,.2,1) 1; }
+.pr-lisbon.pr-hit i + i { animation-delay: .5s; }
+@media (max-width: 860px) {
+  .pr-hero { min-height: 0; justify-content: flex-start; padding-top: calc(var(--header-height, 96px) + 220px); padding-bottom: 96px; }
+}
+@media (max-height: 760px) and (min-width: 861px) {
+  .pr-hero { min-height: 640px; padding-top: calc(var(--header-height, 137px) + 24px); padding-bottom: 96px; }
+}
+.pr-orbit-trail { vector-effect: none; stroke-width: 3.2; }
+
+/* ---------- v9: a livelier pass ---------- */
+.pr-ships { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.pr-orbit-path { stroke: rgba(157,187,255,.5); stroke-width: 1.4; stroke-dasharray: 3 8; }
+.pr-orbit-trail { stroke: #cfe0ff; stroke-width: 4; opacity: 1; filter: drop-shadow(0 0 6px rgba(111,157,255,.9)); }
+.pr-sat { transition: none; }
+.pr-sat-core { fill: #fff; filter: drop-shadow(0 0 10px #9dbbff); }
+.pr-sat-halo { fill: rgba(111,157,255,.4); }
+.pr-sat-ring { fill: rgba(46,97,211,.14); stroke: #6f9dff; stroke-width: 1.6; }
+.pr-sat-wave { fill: none; stroke: #9dbbff; stroke-width: 1.4; vector-effect: non-scaling-stroke; transform-box: fill-box; transform-origin: center; opacity: 0; animation: pr-wave 2.4s cubic-bezier(.2,.7,.2,1) infinite; }
+.pr-sat-wave-2 { animation-delay: 1.2s; }
+@keyframes pr-wave { 0% { opacity: .8; transform: scale(.15); } 100% { opacity: 0; transform: scale(1); } }
+.pr-downlink { stroke: #cfe0ff; stroke-width: 2.4; stroke-dasharray: 6 10; stroke-linecap: round; opacity: 0; animation: pr-flow .9s linear infinite; }
+@keyframes pr-flow { to { stroke-dashoffset: -32; } }
+.pr-lisbon.pr-hit i { animation-duration: 2.2s; }
+.pr-lisbon.pr-hit::before { animation: pr-glow 1.6s ease 1; }
+@keyframes pr-glow { 30% { box-shadow: 0 0 0 5px rgba(46,97,211,.9), 0 0 34px 12px rgba(157,187,255,.95); } }
+@media (prefers-reduced-motion: reduce) { .pr-sat-wave, .pr-downlink { animation: none; } .pr-sat-wave { opacity: .35; transform: scale(.6); } }
+
+/* ---------- v10: a signal going out from Lisbon ---------- */
+.pr-wave { fill: none; stroke: #9dbbff; stroke-width: 1.4; vector-effect: non-scaling-stroke; transform-box: fill-box; transform-origin: center; opacity: 0;
+  animation: pr-spread 8s cubic-bezier(.25,.6,.35,1) infinite; animation-delay: calc(var(--i) * 2s + 1.6s); }
+@keyframes pr-spread { 0% { opacity: 0; transform: scale(.01); } 8% { opacity: .75; } 100% { opacity: 0; transform: scale(1); } }
+.pr-lisbon i { animation: pr-ping 2s cubic-bezier(.2,.7,.2,1) infinite; animation-delay: calc(1.6s); }
+.pr-lisbon i + i { animation-delay: 2.6s; }
+@media (prefers-reduced-motion: reduce) {
+  .pr-wave { animation: none; opacity: .28; }
+  .pr-wave:nth-child(1) { transform: scale(.2); } .pr-wave:nth-child(2) { transform: scale(.45); } .pr-wave:nth-child(3) { transform: scale(.7); } .pr-wave:nth-child(4) { transform: scale(.95); opacity: .12; }
+}
+
+/* ---------- Every device ---------- */
+/* Safari (iPhone, iPad, Mac) sends a tap on a square to the hidden back face, so the
+   square never turned. Only the face that shows answers a tap. Nothing on screen changes. */
+.pr-fact-in:not(.pr-flip) .pr-back, .pr-fact-in.pr-flip .pr-front { pointer-events: none; }
+/* Touch screens: finger-sized areas around the small links; nothing on screen moves. */
+@media (pointer: coarse) {
+  .pr-link, .pr-contact-mail, .pr-fact-close { position: relative; }
+  .pr-link::after, .pr-contact-mail::after, .pr-fact-close::after { content: ""; position: absolute; }
+  .pr-link::after { inset: -12px -4px; }
+  .pr-contact-mail::after { inset: -7px 0; }
+  .pr-fact-close::after { inset: -14px -10px; }
+  .pr-contact-info a { padding-block: 12px; }
+}

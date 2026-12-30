@@ -64,18 +64,7 @@ export function createPressPage(root) {
     };
     fit();
     const ro = new ResizeObserver(fit); ro.observe(earth); off.push(() => ro.disconnect());
-    if (!reduce && matchMedia("(pointer: fine)").matches) {
-      let raf = 0;
-      on(root.querySelector(".pr-hero"), "pointermove", (e) => {
-        cancelAnimationFrame(raf);
-        raf = requestAnimationFrame(() => {
-          const r = earth.getBoundingClientRect();
-          const dx = (e.clientX - r.left) / r.width - 0.5, dy = (e.clientY - r.top) / r.height - 0.5;
-          earth.style.setProperty("--px", (-dx * 18).toFixed(1) + "px");
-          earth.style.setProperty("--py", (-dy * 12).toFixed(1) + "px");
-        });
-      });
-    }
+
   }
 
   /* ---------- Fact squares: turn over to show the source ---------- */
