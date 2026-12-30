@@ -7,14 +7,14 @@ import { Container, Section } from '@/components/ui/Section'
 import { SectionIndex } from '@/components/ui/Technical'
 import { Reveal } from '@/components/ui/Reveal'
 import { RevealLines } from '@/components/ui/RevealLines'
-import { Counter } from '@/components/ui/Counter'
 import { ScrollSatellite } from '@/components/departments/ScrollSatellite'
 import { NextDepartment } from '@/components/departments/NextDepartment'
+import { Testimonials, type Testimonial } from '@/components/departments/Testimonials'
 import { departments, getDepartment } from '@/data/departments'
 import { membersOfDepartment } from '@/lib/team-source'
 import { fetchDepartmentMedia } from '@/sanity/departments'
-import { mission, subsystems } from '@/data/mission'
-import type { Department, TeamMember } from '@/lib/types'
+import { mission } from '@/data/mission'
+import type { TeamMember } from '@/lib/types'
 
 /**
  * People and the cover photograph come from Sanity, so published edits
@@ -48,64 +48,81 @@ export async function generateMetadata({
   }
 }
 
+type Cover = {
+  src: string
+  alt: string
+  /** CSS object-position: the part of the photograph to keep in frame. */
+  position?: string
+}
+
 /** The cover when the Studio has none: the team at work, no text on it. */
-const defaultCover = {
+const defaultCover: Cover = {
   src: '/images/updates/cdr-03.jpg',
   alt: 'LISAT members at their laptops during the Critical Design Review',
 }
 
 /**
- * The engineering image for each part of the system: the LISAT-01 render for
- * the spacecraft and its payload, the ground-segment render for the link to
- * the ground, the team at work for the departments that run the organisation.
- * Every one is a LISAT asset, described as it is elsewhere on the site.
+ * Each department's own cover, used when the Studio has none (a cover set
+ * in the Studio still wins). ADCS keeps the default. `position` keeps the
+ * people in frame on wide screens and on phones, where the cover is tall
+ * and narrow.
  */
-const segmentImage: Record<Department['segment'], { src: string; alt: string; caption: string; light: boolean }> = {
-  platform: {
-    src: '/images/mission/lisat-01-internal.jpg',
-    alt: `A render of ${mission.name} and its internal subsystems`,
-    caption: `${mission.name} · render`,
-    light: true,
+const departmentCovers: Partial<Record<string, Cover>> = {
+  cdh: {
+    src: '/images/departments/covers/cdh.jpg',
+    alt: 'LISAT members at work on a laptop, in team sweatshirts',
+    position: '50% 40%',
   },
-  payload: {
-    src: '/images/mission/lisat-01-internal.jpg',
-    alt: `A render of ${mission.name} and its internal subsystems`,
-    caption: `${mission.name} · render`,
-    light: true,
+  communications: {
+    src: '/images/departments/covers/communications.jpg',
+    alt: 'Two LISAT members at the consoles of the ground station',
+    position: '57% 60%',
   },
-  ground: {
-    src: '/images/mission/render-radar.jpg',
-    alt: 'Radar sweep showing tracked vessels',
-    caption: 'Ground segment · render',
-    light: false,
+  hardware: {
+    src: '/images/departments/covers/hardware.jpg',
+    alt: 'LISAT members in lab coats and hairnets testing hardware in the lab',
+    position: '40% 28%',
   },
-  organisation: {
-    src: '/images/updates/onboarding-01.jpg',
-    alt: 'New LISAT members at an onboarding session',
-    caption: 'LISAT · onboarding',
-    light: false,
+  'power-systems': {
+    src: '/images/departments/covers/power-systems.jpg',
+    alt: 'LISAT members in team shirts listening to a briefing',
+    position: '58% 45%',
+  },
+  'structures-thermal': {
+    src: '/images/departments/covers/structures-thermal.jpg',
+    alt: 'A LISAT member in the audience at a space conference',
+    position: '74% 50%',
+  },
+  'hr-logistics': {
+    src: '/images/departments/covers/hr-logistics.jpg',
+    alt: 'The LISAT team together on a station platform while travelling',
+    position: '50% 58%',
+  },
+  'marketing-sponsors': {
+    src: '/images/departments/covers/marketing-sponsors.jpg',
+    alt: 'A LISAT member on stage in a panel of student space teams',
+    position: '76% 70%',
   },
 }
 
-const segmentLabel: Record<Department['segment'], string> = {
-  platform: 'Spacecraft platform',
-  payload: 'Payload',
-  ground: 'Ground segment',
-  organisation: 'Organisation',
-}
+/**
+ * Placeholder testimonials, the same on every department for now. Replace
+ * the message and name with what each member wrote.
+ */
+const testimonials: Testimonial[] = [
+  { message: 'mensagem', name: 'nome' },
+  { message: 'mensagem', name: 'nome' },
+  { message: 'mensagem', name: 'nome' },
+]
 
 /**
  * A department, as one page:
  *
  *   cover      a full-width photograph and the name, set large
- *   about      the summary and the areas it covers, with four counts
- *   team      everyone in it, photographs from the Studio
- *   system     its part of LISAT-01: a render, the verified role as a
- *              subtitle, and its responsibilities in light blue boxes
+ *   intro      its part of the mission, in a few short paragraphs
+ *   team       everyone in it, photographs from the Studio
+ *   voices     three testimonials in a locked box, opened with a key
  *   next       the next department
- *
- * Every figure is counted from the data and every line about the spacecraft
- * comes from src/data; nothing here is a specification of its own.
  */
 export default async function DepartmentPage({
   params,
@@ -120,34 +137,25 @@ export default async function DepartmentPage({
     membersOfDepartment(dept.slug),
     fetchDepartmentMedia(dept.slug, dept.name),
   ])
-  const leads = members.filter((m) => m.rank === 'lead')
-  const cover = media.hero ?? defaultCover
-  const system = segmentImage[dept.segment]
-  const inFlight = subsystems.find((s) => s.department === dept.slug)?.summary
+  const cover: Cover = media.hero ?? departmentCovers[dept.slug] ?? defaultCover
 
   const deptIndex = departments.findIndex((d) => d.slug === dept.slug)
   const next = departments[(deptIndex + 1) % departments.length]
-
-  // Counted from the data, never typed. A zero is left out.
-  const counts = [
-    { value: members.length, label: members.length === 1 ? 'Member' : 'Members' },
-    { value: leads.length, label: leads.length === 1 ? 'Leader' : 'Leaders' },
-    { value: dept.responsibilities.length, label: 'Responsibilities' },
-    { value: dept.disciplines.length, label: 'Engineering areas' },
-  ].filter((c) => c.value > 0)
-
-  // The responsibility boxes always fill their rows: two columns on tablets,
-  // three on wide screens, and the last box takes what its row has left.
-  const tasks = dept.responsibilities.length
-  const spanSm = tasks % 2 === 1 ? 2 : 1
-  const spanLg = 3 - ((tasks - 1) % 3)
 
   return (
     <div className="dp-v2">
       {/* ── Cover: full width, the name set large ────────────────────── */}
       <section className="dp-hero tone-void">
         <div className="dp-hero-photo" aria-hidden="true">
-          <Image src={cover.src} alt="" fill priority sizes="100vw" className="object-cover" />
+          <Image
+            src={cover.src}
+            alt=""
+            fill
+            priority
+            sizes="100vw"
+            className="object-cover"
+            style={cover.position ? { objectPosition: cover.position } : undefined}
+          />
         </div>
         <div className="dp-hero-veil" aria-hidden="true" />
 
@@ -188,38 +196,22 @@ export default async function DepartmentPage({
           to section without a break. */}
       <div className="dp-orbits rounded-t-feature -mt-8 md:-mt-12">
       <ScrollSatellite />
-      {/* ── About ────────────────────────────────────────────────────── */}
+
+      {/* ── Intro: the department's part of the mission ───────────────── */}
       <Section tone="paper" spacing="none" className="pb-16 pt-20 md:pb-24 md:pt-28">
         <Container wide>
-          <div className="dp-about">
-            <div>
-              <SectionIndex label={`About ${dept.abbr}`} />
-              <RevealLines
-                as="h2"
-                className="ed-title dp-h2 mt-5"
-                lines={[dept.tagline.charAt(0).toUpperCase() + dept.tagline.slice(1) + '.']}
-              />
-              {dept.disciplines.length ? (
-                <ul className="dp-tags" aria-label="Engineering areas">
-                  {dept.disciplines.map((d) => (
-                    <li key={d}>{d}</li>
-                  ))}
-                </ul>
-              ) : null}
-            </div>
-
-            {/* Side by side under the title: the number in blue, what it
-                counts beneath it. */}
-            <ul className="dp-counts">
-              {counts.map((c, i) => (
-                <Reveal as="li" key={c.label} delay={i * 0.06} className="dp-count">
-                  <span className="dp-count-num tabular">
-                    <Counter value={c.value} />
-                  </span>
-                  <span className="dp-count-label">{c.label}</span>
-                </Reveal>
+          <div className="dp-intro">
+            <Reveal>
+              <SectionIndex label={dept.abbr} />
+              <h2 className="ed-title dp-h2 dp-intro-title mt-5">
+                Our part of <span className="ed-title-blue">the mission.</span>
+              </h2>
+            </Reveal>
+            <Reveal className="dp-intro-copy" delay={0.08}>
+              {dept.description.map((p) => (
+                <p key={p}>{p}</p>
               ))}
-            </ul>
+            </Reveal>
           </div>
         </Container>
       </Section>
@@ -259,76 +251,11 @@ export default async function DepartmentPage({
         </Section>
       ) : null}
 
-      {/* ── Its part of the system ───────────────────────────────────── */}
-      <Section tone="paper" spacing="none" className="pb-16 md:pb-24">
+      {/* ── Testimonials: a locked box the reader opens with the key ──── */}
+      {/* Not clipped, so the key can be dragged freely over the section. */}
+      <Section tone="paper" spacing="none" clip={false} className="py-16 md:py-24">
         <Container wide>
-          <div className="dp-sys">
-            {/* The showcase: render on one side, the department on the other. */}
-            <div className="dp-sys-hero">
-              <Reveal className={system.light ? 'dp-sys-media dp-sys-media--light' : 'dp-sys-media'}>
-                <Image
-                  src={system.src}
-                  alt={system.alt}
-                  fill
-                  sizes="(min-width: 1024px) 55vw, 100vw"
-                  className={system.light ? 'dp-sys-img dp-sys-img--contain' : 'dp-sys-img'}
-                />
-                <span className="dp-sys-caption">{system.caption}</span>
-              </Reveal>
-
-              <div className="dp-sys-text">
-                <SectionIndex label={`${segmentLabel[dept.segment]}, ${dept.abbr}`} />
-                <RevealLines
-                  as="h2"
-                  className="ed-title dp-h2 mt-5"
-                  lines={['Our part of', { text: 'the mission.', className: 'ed-title-blue' }]}
-                />
-                <div className="dp-sys-copy">
-                  {dept.description.map((p) => (
-                    <p key={p}>{p}</p>
-                  ))}
-                </div>
-              </div>
-            </div>
-
-            {/* The verified role as a subtitle, then each responsibility in
-                a light blue box. */}
-            <div className="dp-brief">
-                <Reveal>
-                  <p className="eyebrow text-accent">On {mission.name}</p>
-                  <h3 className="dp-brief-title">{dept.roleOnLisat01}</h3>
-                  {inFlight && inFlight !== dept.roleOnLisat01 ? (
-                    <p className="dp-brief-sub">
-                      <span className="eyebrow text-fg-faint">In the flight system</span>
-                      {inFlight}
-                    </p>
-                  ) : null}
-                </Reveal>
-
-                <ul className="dp-boxes">
-                  {dept.responsibilities.map((r, i) => (
-                    <Reveal
-                      as="li"
-                      key={r}
-                      delay={Math.min(i, 5) * 0.05}
-                      style={
-                        i === tasks - 1
-                          ? ({ '--span-sm': spanSm, '--span-lg': spanLg } as React.CSSProperties)
-                          : undefined
-                      }
-                      className="dp-box-cell"
-                    >
-                      <div className="dp-box">
-                        <span className="dp-task-num tabular">R.{String(i + 1).padStart(2, '0')}</span>
-                        <span className="dp-task-text">
-                          <Words text={r} />
-                        </span>
-                      </div>
-                    </Reveal>
-                  ))}
-                </ul>
-              </div>
-          </div>
+          <Testimonials items={testimonials} />
         </Container>
       </Section>
 
@@ -344,41 +271,12 @@ export default async function DepartmentPage({
 }
 
 /**
- * A line of text with each word in its own span, so the word under the
- * pointer can grow on its own (see `.dp-word`). Screen readers get the
- * sentence whole.
- */
-function Words({ text }: { text: string }) {
-  const words = text.split(' ')
-  return (
-    <>
-      <span className="sr-only">{text}</span>
-      <span aria-hidden="true">
-        {words.map((w, i) => (
-          <span key={i}>
-            <span className="dp-word">{w}</span>
-            {i < words.length - 1 ? ' ' : null}
-          </span>
-        ))}
-      </span>
-    </>
-  )
-}
-
-/**
- * One person. The photograph zooms a little on hover and their studies
- * (degree, year, faculty) rise over it; on touch screens, where there is no
- * hover, the same line sits under the role instead.
+ * One person: an upright rectangular photograph that darkens a little under
+ * the pointer, with "Team member" (or "Department leader" for a lead) set in
+ * its lower left corner. Only the name sits beneath it.
  */
 function Person({ member }: { member: TeamMember }) {
-  const studies = [
-    member.degree,
-    member.year ? `Year ${member.year}` : null,
-    member.faculty,
-  ]
-    .filter(Boolean)
-    .join(' · ')
-
+  const badge = member.rank === 'lead' ? 'Department leader' : 'Team member'
   const initials = member.name
     .split(' ')
     .filter(Boolean)
@@ -402,15 +300,11 @@ function Person({ member }: { member: TeamMember }) {
             {initials}
           </span>
         )}
-        {studies ? (
-          <span className="dp-person-reveal" aria-hidden="true">
-            {studies}
-          </span>
-        ) : null}
+        <span className="dp-person-badge" aria-hidden="true">
+          {badge}
+        </span>
       </span>
       <span className="dp-person-name">{member.name}</span>
-      <span className="dp-person-role">{member.role}</span>
-      {studies ? <span className="dp-person-studies">{studies}</span> : null}
     </>
   )
 
