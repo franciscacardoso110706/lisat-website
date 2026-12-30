@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
 import type { CSSProperties } from 'react'
@@ -168,6 +168,17 @@ export function ArchiveLookbook({ updates }: { updates: Update[] }) {
   // The story under the pointer, if any.
   const [hovered, setHovered] = useState<Update | null>(null)
 
+  // Leaving a photograph waits a moment before letting go, so crossing the gap
+  // to the next one does not flash the section title in between.
+  const leaving = useRef<ReturnType<typeof setTimeout>>(undefined)
+  const show = (update: Update) => {
+    clearTimeout(leaving.current)
+    setHovered(update)
+  }
+  const hide = () => {
+    leaving.current = setTimeout(() => setHovered(null), 220)
+  }
+
   const story = hovered
   const theme = story ? themeOf(story) : null
   const inTheme = theme ? stories.filter((u) => theme.ids.includes(u.category)) : []
@@ -180,54 +191,52 @@ export function ArchiveLookbook({ updates }: { updates: Update[] }) {
   return (
     <div className="grid grid-cols-3 gap-1.5 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-7 lg:gap-2">
       {/* The panel in the middle of the frame. */}
-      <div className="sticky top-[4.5625rem] md:top-[5.0625rem] z-10 col-span-full flex flex-col justify-center bg-paper pb-5 pt-3 md:min-h-[13rem] md:px-5 md:py-6 lg:static lg:col-span-5 lg:col-start-2 lg:row-span-2 lg:row-start-2 lg:min-h-0 lg:px-12 lg:py-8">
-        {theme ? (
-          <div aria-live="polite">
-            <p key={`n-${theme.key}`} className="lb-in eyebrow text-fg-muted">
-              Theme <span aria-hidden="true">·</span> {inTheme.length}{' '}
-              {inTheme.length === 1 ? 'story' : 'stories'}
-            </p>
-            {/* Keyed by theme, so the letters only rise again when the theme
-                changes, not for every photograph within it. */}
-            <p
-              key={`t-${theme.key}`}
-              className="mt-2 font-display text-[clamp(1.75rem,4vw,3.75rem)] font-extrabold uppercase leading-[0.95] text-[#2e61d3]"
-            >
-              <Rise text={theme.label} />
-            </p>
-            <p
-              key={`b-${theme.key}`}
-              className="lb-in mt-3 max-w-md text-sm text-fg-muted"
-              style={{ '--d': '220ms' } as CSSProperties}
-            >
-              {theme.blurb}
-            </p>
-            {story ? (
-              <div
-                key={`s-${story.slug}`}
-                className="lb-in mt-5 border-t border-fg/15 pt-4"
-                style={{ '--d': '80ms' } as CSSProperties}
+      <div className="relative col-span-full bg-paper lg:col-span-5 lg:col-start-2 lg:row-span-2 lg:row-start-2">
+        <div className="flex flex-col justify-center pb-5 pt-3 md:min-h-[13rem] md:px-5 md:py-6 lg:absolute lg:inset-0 lg:min-h-0 lg:overflow-hidden lg:px-12 lg:py-3">
+          {theme ? (
+            <div key={theme.key} aria-live="polite">
+              <p className="lb-in eyebrow text-fg-muted">
+                Theme <span aria-hidden="true">·</span> {inTheme.length}{' '}
+                {inTheme.length === 1 ? 'story' : 'stories'}
+              </p>
+              {/* The theme holds still between photographs of the same subject;
+                only the story below is keyed by story and arrives again. */}
+              <p className="mt-2 font-display text-[clamp(1.75rem,4vw,3.75rem)] lg:mt-1 lg:text-[clamp(1.5rem,3.4vw,3.5rem)] font-extrabold uppercase leading-[0.95] text-[#2e61d3]">
+                <Rise text={theme.label} />
+              </p>
+              <p
+                className="lb-in mt-3 max-w-md text-sm text-fg-muted lg:mt-1 lg:hidden xl:block"
+                style={{ '--d': '220ms' } as CSSProperties}
               >
-                <div className="min-w-0">
-                  <p className="text-base font-bold leading-snug text-fg lg:text-lg">
-                    {story.title}
-                  </p>
-                  <p className="mt-1 text-xs text-fg-muted">{formatDate(story.date)}</p>
+                {theme.blurb}
+              </p>
+              {story ? (
+                <div
+                  key={story.slug}
+                  className="lb-in mt-5 border-t border-fg/15 pt-4 lg:mt-3 lg:pt-3"
+                  style={{ '--d': '80ms' } as CSSProperties}
+                >
+                  <div className="min-w-0">
+                    <p className="text-base font-bold leading-snug text-fg lg:text-lg">
+                      {story.title}
+                    </p>
+                    <p className="mt-1 text-xs text-fg-muted">{formatDate(story.date)}</p>
+                  </div>
                 </div>
-              </div>
-            ) : null}
-          </div>
-        ) : (
-          <div>
-            <h2 className="font-display text-[clamp(2rem,9vw,3.75rem)] lg:text-[clamp(1.75rem,4vw,3.75rem)] font-extrabold uppercase leading-[0.95] text-fg">
-              <Rise text="More from" />
-              <br />
-              <span className="text-[#2e61d3]">
-                <Rise text="the mission." />
-              </span>
-            </h2>
-          </div>
-        )}
+              ) : null}
+            </div>
+          ) : (
+            <div>
+              <h2 className="font-display text-[clamp(2rem,9vw,3.75rem)] lg:text-[clamp(1.75rem,4vw,3.75rem)] font-extrabold uppercase leading-[0.95] text-fg">
+                <Rise text="More from" />
+                <br />
+                <span className="text-[#2e61d3]">
+                  <Rise text="the mission." />
+                </span>
+              </h2>
+            </div>
+          )}
+        </div>
       </div>
 
       {tiles.map((tile, i) =>
@@ -245,10 +254,10 @@ export function ArchiveLookbook({ updates }: { updates: Update[] }) {
           <Link
             key={tile.update.slug}
             href={`/updates/${tile.update.slug}`}
-            onMouseEnter={() => setHovered(tile.update)}
-            onMouseLeave={() => setHovered(null)}
-            onFocus={() => setHovered(tile.update)}
-            onBlur={() => setHovered(null)}
+            onMouseEnter={() => show(tile.update)}
+            onMouseLeave={hide}
+            onFocus={() => show(tile.update)}
+            onBlur={hide}
             aria-label={tile.update.title}
             className={`group relative block aspect-square overflow-hidden rounded-xl bg-[#0c1728] lg:aspect-auto lg:h-[min(8.875rem,9.85vw)] lg:rounded-2xl ${RING[i] ?? ''}`}
             style={

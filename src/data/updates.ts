@@ -12,6 +12,54 @@ import type { Update, UpdateCategory } from '@/lib/types'
  */
 export const updates: Update[] = [
   {
+    slug: 'cubesat-portugal-showcase',
+    title: 'CubeSat Portugal Showcase - From Idea to Satellite',
+    date: '2026-11-13',
+    category: 'events',
+    excerpt:
+      'On November 13, LISAT joined the Portuguese Space Agency and the other CubeSat Portugal finalists at Teatro Thalia, in Lisbon, to present everything we have built since the Bootcamp…',
+    lead:
+      'On November 13, LISAT joined the Portuguese Space Agency and the other CubeSat Portugal finalists at Teatro Thalia, in Lisbon, to present everything we have built since the Bootcamp: two years of work on LISAT-01.',
+    readingMinutes: 4,
+    cover: {
+      src: '/images/updates/showcase-06.jpg',
+      alt: 'Teatro Thalia set up for the CubeSat Portugal Showcase',
+      position: 'center 62%',
+    },
+    body: [
+      'On November 13, the Portuguese Space Agency brought the four finalist teams of CubeSat Portugal together at Teatro Thalia, in Lisbon, for the showcase “CubeSat Portugal: From Idea to Satellite”.',
+      'CubeSat Portugal is a competition launched by the Portuguese Space Agency in 2024. It challenges higher education students to design, build and launch their own nanosatellite: a 1U CubeSat, just 10 × 10 × 10 cm, developed over two years by multidisciplinary teams.',
+      'We shared the day with the other finalists: Espaço ao Cubo and their satellite TejoOne, MAST from the University of Minho with Aurora, and Porto Space Team from FEUP with ICARUS. Each team presented its satellite, its mission and the road it has travelled.',
+      'For LISAT, it was the moment to show how far the project has come since the Bootcamp, where we gave a first status update on our work. We presented the full development of LISAT-01 over the last two years, from its mission, born from a challenge set by the Portuguese Navy to listen to the signals ships use to identify themselves and make that data public, to the hardware we brought to our stand.',
+      'The session was opened by Ricardo Conde, President of the Portuguese Space Agency, who recalled why the competition exists: to put Portuguese satellites in orbit and to close the missing link, integration. We also had the chance to talk with him about LISAT-01 and the road ahead.',
+      'The programme also included a talk by Mário Rodrigues, from FOSSA Systems, and a round table with the team leaders, moderated by Pedro Coimbra from the Agency.',
+      'At the end of the day, the four teams handed their CubeSats over to the Portuguese Space Agency. With the support of FOSSA Systems, the Agency will now evaluate the four satellites, and the results will be announced at the end of the first quarter of 2027. The best one could be launched into space.',
+      'We would like to thank the Portuguese Space Agency for organising CubeSat Portugal and this showcase, the other teams for the exchange of ideas, and MEO and everyone who has supported LISAT along the way.',
+    ],
+    gallery: [
+      {
+        src: '/images/updates/showcase-05.jpg',
+        alt: 'The LISAT stand: Lisbon’s New Satellite flyers and a CubeSat model',
+        position: 'center 70%',
+      },
+      {
+        src: '/images/updates/showcase-07.jpg',
+        alt: 'A LISAT member presenting LISAT-01 on stage',
+        position: 'center 65%',
+      },
+      {
+        src: '/images/updates/showcase-01.jpg',
+        alt: 'A visitor at the LISAT stand',
+        position: '70% center',
+      },
+      {
+        src: '/images/updates/showcase-04.jpg',
+        alt: 'The round table with the team leaders',
+        position: 'center 62%',
+      },
+    ],
+  },
+  {
     slug: 'smallsat-europe-2026',
     title: 'LISAT at SmallSat Europe 2026',
     date: '2026-06-07',
