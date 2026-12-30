@@ -3304,14 +3304,6 @@
     color: #2e61d3;
   }
 
-  .hm-hero-cta svg {
-    transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
-  }
-
-  .hm-hero-cta:hover svg {
-    transform: translateX(4px);
-  }
-
   @media (min-width: 768px) {
     .hm-hero {
       padding-block: calc(var(--header-height) + 4rem) 8.5rem;
@@ -3410,8 +3402,8 @@
   }
 
   /* ---- Hero motion ----
-     Scroll and pointer are driven by HomeHero and its parts (framer-motion);
-     what they need is here. */
+     The scroll drives HomeHero and its parts (framer-motion); the pointer
+     moves nothing in it. What they need is here. */
   .hm-hero-frame,
   .hm-hero-shade {
     position: absolute;
@@ -3422,11 +3414,10 @@
     will-change: transform, clip-path;
   }
 
-  /* Larger than its frame by the 8px it can drift. */
+  /* 8px larger than its frame on every side, which keeps the photo's framing. */
   .hm-hero-drift {
     position: absolute;
     inset: -8px;
-    will-change: transform;
   }
 
   .hm-hero-shade {
@@ -4012,25 +4003,47 @@
   }
 
   /* ---- 04 Partners: a strip of marks ---- */
+  /* Phones and tablets: centred rows, the same space between every mark.
+     From 1024px: one row, from the title's edge to the end of the link. */
   .hm-logos {
+    --logo-s: 0.9;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    justify-content: space-between;
-    gap: 2rem 2.5rem;
+    justify-content: center;
+    gap: 1.75rem 2rem;
     margin-top: 2.5rem;
+  }
+
+  @media (min-width: 640px) {
+    .hm-logos {
+      --logo-s: 1;
+      gap: 2rem 3rem;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .hm-logos {
+      flex-wrap: nowrap;
+      justify-content: space-between;
+      gap: 2rem;
+    }
   }
 
   .hm-logos li {
     display: flex;
     align-items: center;
-    height: 3.25rem;
   }
 
+  /* Each mark sized so they all read the same: the wide ones lower, the tall
+     one taller. The negative margins take away the empty border inside the
+     MEO and Oeiras Valley files, so spacing and edges follow what is drawn. */
   .hm-logo {
+    flex: none;
     width: auto;
-    max-width: 8rem;
-    max-height: 3.25rem;
+    max-width: none;
+    height: calc(var(--logo-h) * var(--logo-s));
+    margin: calc(var(--logo-m, 0px) * var(--logo-s));
     object-fit: contain;
     mix-blend-mode: multiply;
     filter: grayscale(1);
@@ -4043,6 +4056,32 @@
   .hm-logo:hover {
     filter: none;
     opacity: 1;
+  }
+
+  [data-partner='meo'] .hm-logo {
+    --logo-h: 80px;
+    margin: calc(-19.9px * var(--logo-s)) calc(-6.8px * var(--logo-s))
+      calc(-17.5px * var(--logo-s)) calc(-7.7px * var(--logo-s));
+  }
+
+  [data-partner='oeiras-valley'] .hm-logo {
+    --logo-h: 86px;
+    margin: calc(-9.2px * var(--logo-s)) calc(-37.2px * var(--logo-s))
+      calc(-7.6px * var(--logo-s)) calc(-36.2px * var(--logo-s));
+  }
+
+  [data-partner='nanosatlab'] .hm-logo {
+    --logo-h: 65px;
+    --logo-m: -1.9px;
+  }
+
+  [data-partner='instituto-telecomunicacoes'] .hm-logo {
+    --logo-h: 39.5px;
+    --logo-m: -1.2px;
+  }
+
+  [data-partner='xpand-it'] .hm-logo {
+    --logo-h: 37px;
   }
 
   /* ---- 05 Join ---- */
@@ -5922,5 +5961,43 @@
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+}
+
+/* Touch screens: a finger-sized area around the footer's small links.
+   Nothing on screen moves or changes; only the area that answers a tap
+   grows, and never as far as the next link. */
+@media (pointer: coarse) {
+  .ft-link,
+  .ft-button,
+  .ft a[href="/studio"] {
+    position: relative;
+  }
+  .ft-link::after,
+  .ft-button::after,
+  .ft a[href="/studio"]::after {
+    content: '';
+    position: absolute;
+  }
+  .ft-link::after {
+    inset: -6px -6px;
+  }
+  .ft-button::after {
+    inset: -4px 0;
+  }
+  .ft a[href="/studio"]::after {
+    inset: -14px -6px;
+  }
+}
+
+/* Home, touch screens: the same for "All updates" and "Meet our partners". */
+@media (pointer: coarse) {
+  .hm-link {
+    position: relative;
+  }
+  .hm-link::after {
+    content: '';
+    position: absolute;
+    inset: -11px -4px;
   }
 }

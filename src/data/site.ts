@@ -114,8 +114,9 @@ export const footerNav: { title: string; items: NavItem[] }[] = [
   {
     title: 'Contact',
     items: [
-      { label: 'Get in touch', href: '/contact' },
       { label: 'Press', href: '/press' },
+      // The blue "Writing about LISAT?" band at the end of the Press page.
+      { label: 'Get in touch', href: '/press#press-contact' },
     ],
   },
 ]

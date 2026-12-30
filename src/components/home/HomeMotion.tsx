@@ -8,7 +8,6 @@ import {
   useRef,
   useState,
   type CSSProperties,
-  type PointerEvent,
   type ReactNode,
   type RefObject,
 } from 'react'
@@ -24,9 +23,6 @@ import {
   type MotionValue,
 } from 'framer-motion'
 
-/** How far, in pixels, the photograph and the title drift with the pointer. */
-const DRIFT = 8
-
 type HeroMotion = {
   /** 0 while the hero is uncovered, 1 once the mission panel hides it. */
   progress: MotionValue<number>
@@ -34,8 +30,6 @@ type HeroMotion = {
   span: MotionValue<number>
   /** 1 on a phone, where the scroll effects are gentler. */
   soft: MotionValue<number>
-  driftX: MotionValue<number>
-  driftY: MotionValue<number>
   /** In the opening scene, how far the photograph has come in over the stars. */
   photo: MotionValue<number>
   reduced: boolean
@@ -81,8 +75,8 @@ const sceneAt = (p: number) => {
 /**
  * The homepage hero. It is sticky: first its opening scene plays with the
  * scroll (see HomeHeroTitle), then the mission panel rises over it. It also
- * measures what its parts need: how far it is covered and where the pointer is.
- * With reduced motion it neither sticks nor moves.
+ * measures what its parts need: how far it is covered. Nothing in it follows
+ * the pointer. With reduced motion it neither sticks nor moves.
  */
 export function HomeHero({ children }: { children: ReactNode }) {
   const ref = useRef<HTMLElement>(null)
@@ -103,10 +97,6 @@ export function HomeHero({ children }: { children: ReactNode }) {
    */
   const scene = useRef({ from: 0, length: 0, x: 0, y: 0, dx: 0, dy: 0, at: -1 })
 
-  const pointerX = useMotionValue(0)
-  const pointerY = useMotionValue(0)
-  const driftX = useSpring(pointerX, { stiffness: 60, damping: 18 })
-  const driftY = useSpring(pointerY, { stiffness: 60, damping: 18 })
   const photo = useMotionValue(0)
 
   // A hero taller than the window sticks by its foot rather than its head,
@@ -189,24 +179,11 @@ export function HomeHero({ children }: { children: ReactNode }) {
     ref.current?.toggleAttribute('data-covered', p >= 1)
   })
 
-  const onPointerMove = (e: PointerEvent) => {
-    if (reduced || e.pointerType !== 'mouse' || window.innerWidth < 1024) return
-    pointerX.set(((e.clientX / window.innerWidth) * 2 - 1) * DRIFT)
-    pointerY.set(((e.clientY / window.innerHeight) * 2 - 1) * DRIFT)
-  }
-
-  const onPointerLeave = () => {
-    pointerX.set(0)
-    pointerY.set(0)
-  }
-
   return (
-    <HeroContext.Provider value={{ progress, span, soft, driftX, driftY, photo, reduced }}>
+    <HeroContext.Provider value={{ progress, span, soft, photo, reduced }}>
       <section
         ref={ref}
         className="hm-hero tone-void"
-        onPointerMove={onPointerMove}
-        onPointerLeave={onPointerLeave}
         // Tabbing to the button before it shows, or while the panel covers it.
         onFocus={(e) => {
           if (!e.target.matches(':focus-visible')) return
@@ -222,11 +199,12 @@ export function HomeHero({ children }: { children: ReactNode }) {
 
 /**
  * The photograph. As the panel rises it shrinks to 0.92 (0.96 on a phone),
- * rounds its corners and darkens. It also drifts with the pointer, inside a
- * frame slightly smaller than itself, so its edges never show.
+ * rounds its corners and darkens. It stays still under the pointer, 8px
+ * larger than its frame on every side, so the framing is the one it has always
+ * had.
  */
 export function HomeHeroPhoto({ children }: { children: ReactNode }) {
-  const { progress, soft, driftX, driftY } = useHero()
+  const { progress, soft } = useHero()
   const scale = useTransform([progress, soft], ([p, s]: number[]) => 1 - p * (s ? 0.04 : 0.08))
   const clipPath = useTransform(
     [progress, soft],
@@ -237,16 +215,14 @@ export function HomeHeroPhoto({ children }: { children: ReactNode }) {
   return (
     <div className="hm-hero-photo" aria-hidden="true">
       <motion.div className="hm-hero-frame" style={{ scale, clipPath }}>
-        <motion.div className="hm-hero-drift" style={{ x: driftX, y: driftY }}>
-          {children}
-        </motion.div>
+        <div className="hm-hero-drift">{children}</div>
         <motion.div className="hm-hero-shade" style={{ opacity: shade }} />
       </motion.div>
     </div>
   )
 }
 
-/** The words: they leave faster than the photograph, and drift against it. */
+/** The words: they leave faster than the photograph. */
 export function HomeHeroLayer({
   children,
   className,
@@ -254,15 +230,14 @@ export function HomeHeroLayer({
   children: ReactNode
   className?: string
 }) {
-  const { progress, span, soft, driftX, driftY } = useHero()
-  const x = useTransform(driftX, (v) => -v)
+  const { progress, span, soft } = useHero()
   const y = useTransform(
-    [progress, span, soft, driftY],
-    ([p, over, s, drift]: number[]) => -p * over * (s ? 0.12 : 0.25) - drift,
+    [progress, span, soft],
+    ([p, over, s]: number[]) => -p * over * (s ? 0.12 : 0.25),
   )
 
   return (
-    <motion.div className={className} style={{ x, y }}>
+    <motion.div className={className} style={{ y }}>
       {children}
     </motion.div>
   )

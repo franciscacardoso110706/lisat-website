@@ -18,12 +18,14 @@ import { HomeStars } from '@/components/home/HomeStars'
 import { SplitPanels } from '@/components/home/SplitPanels'
 import { latestUpdates } from '@/data/updates'
 import { getPartners } from '@/lib/partner-source'
-import { partnerPriority } from '@/data/partners'
 import { mission } from '@/data/mission'
 import { formatDate } from '@/lib/utils'
 
 /** The partner strip reads from Sanity, as the Partners page does. */
 export const revalidate = 60
+
+/** The partner marks shown on the homepage, in order (ids from data/partners). */
+const homeLogos = ['meo', 'oeiras-valley', 'nanosatlab', 'instituto-telecomunicacoes', 'xpand-it']
 
 /** The two ways further into the site, each with a real photograph. */
 const routes = [
@@ -31,8 +33,10 @@ const routes = [
     href: '/mission/lisat-01',
     title: 'Mission',
     line: 'The satellite, the data, the bigger picture.',
-    image: '/images/mission/render-cubesat.jpg',
-    alt: 'A render of LISAT-01 in orbit',
+    image: '/images/home/mission-card-montagem.webp',
+    alt: 'Gloved hands assembling LISAT-01',
+    // The hands and the satellite sit right of centre.
+    position: '60% center',
   },
   {
     href: '/departments',
@@ -57,9 +61,10 @@ const routes = [
 export default async function HomePage() {
   const latest = latestUpdates(3)
   const partners = await getPartners()
-  // The key partners, in order of importance: the ones the deck on the
-  // Partners page leads with.
-  const strip = partners.filter((p) => partnerPriority(p) !== 'standard')
+  // The marks on the homepage, in this order. The Partners page lists them all.
+  const strip = homeLogos
+    .map((id) => partners.find((p) => p.id === id))
+    .filter((p): p is (typeof partners)[number] => p !== undefined)
 
   return (
     <>
@@ -137,6 +142,7 @@ export default async function HomePage() {
                   alt={r.alt}
                   fill
                   sizes="(min-width: 1024px) 65vw, 190vw"
+                  style={'position' in r ? { objectPosition: r.position } : undefined}
                 />
               ),
             }))}
@@ -205,7 +211,7 @@ export default async function HomePage() {
 
             <ul className="hm-logos">
               {strip.map((p) => (
-                <li key={p.id}>
+                <li key={p.id} data-partner={p.id}>
                   <Image
                     src={p.logo}
                     alt={p.name}
