@@ -187,9 +187,6 @@ export function Testimonials({ items }: { items: Testimonial[] }) {
           <div className="tm-box-lid" aria-hidden="true">
             <span className="tm-hasp" />
           </div>
-          {(['tl', 'tr', 'bl', 'br'] as const).map((c) => (
-            <span key={c} className={`tm-corner tm-corner--${c}`} aria-hidden="true" />
-          ))}
           <div ref={lock} className="tm-lock" aria-hidden="true">
             <LockIcon />
           </div>

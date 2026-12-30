@@ -1,16 +1,20 @@
 'use client'
 
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import Image from 'next/image'
+import { createSatellite } from '@/components/home/satellite.js'
 
 /** Horizontal swing of the orbit (at most), and the distance down the page of one full swing. */
 const MAX_SWING = 18
 const PERIOD = 720
 /** Where in the window the satellite rides, as a share of its height. */
 const RIDE = 0.42
+/** The cube fills about this share of its canvas; the rest is room for it to turn. */
+const BODY = 0.62
 
 /**
- * The LISAT-01 CubeSat in the left margin of a department page. It follows
+ * The LISAT-01 CubeSat in the left margin of a department page: the same 3D
+ * model as the home page, turning slowly as the reader scrolls. It follows
  * the reader down the page on a gentle orbit and leaves a fine dashed blue
  * trail behind it. Scrolling back up draws the trail in again, so it fades
  * out behind the satellite.
@@ -25,6 +29,35 @@ export function ScrollSatellite() {
   const trailClip = useRef<HTMLDivElement>(null)
   const trailPath = useRef<SVGPathElement>(null)
   const trailSvg = useRef<SVGSVGElement>(null)
+  const canvas = useRef<HTMLCanvasElement>(null)
+  // No WebGL2, or the context was lost: show the photograph instead.
+  const [flat, setFlat] = useState(false)
+
+  // The 3D cube, turned by how far down the page the reader is.
+  useEffect(() => {
+    const el = canvas.current
+    if (!el) return
+    const model = createSatellite(el, { faces: '/images/home/lisat-01-faces.webp', onReady: null })
+    if (!model) {
+      setFlat(true)
+      return
+    }
+    const lose = () => setFlat(true)
+    const turn = () => {
+      const room = document.documentElement.scrollHeight - window.innerHeight
+      model.scroll(room > 0 ? Math.min(Math.max(window.scrollY / room, 0), 1) : 0.5)
+    }
+    turn()
+    el.addEventListener('satellite-lost', lose)
+    window.addEventListener('scroll', turn, { passive: true })
+    window.addEventListener('resize', turn)
+    return () => {
+      model.destroy()
+      el.removeEventListener('satellite-lost', lose)
+      window.removeEventListener('scroll', turn)
+      window.removeEventListener('resize', turn)
+    }
+  }, [])
 
   useEffect(() => {
     const root = layer.current
@@ -49,8 +82,8 @@ export function ScrollSatellite() {
       height = root.offsetHeight
       size = craft.offsetWidth
       axis = root.offsetWidth / 2
-      // Narrow column on phones: swing less, so the cube stays in it.
-      swing = Math.min(MAX_SWING, Math.max((root.offsetWidth - size) / 2 - 2, 0))
+      // Narrow column on phones: swing less, so the cube itself stays in it.
+      swing = Math.min(MAX_SWING, Math.max((root.offsetWidth - size * BODY) / 2 - 2, 0))
       // Full height of the page section; the clip above shows only the part
       // the satellite has already travelled.
       svg.setAttribute('viewBox', `0 0 ${root.offsetWidth} ${height}`)
@@ -63,7 +96,7 @@ export function ScrollSatellite() {
     const target = () => {
       const top = root.getBoundingClientRect().top
       const y = window.innerHeight * RIDE - top - size / 2
-      return Math.min(Math.max(y, 0), Math.max(height - size * 1.6, 0))
+      return Math.min(Math.max(y, 0), Math.max(height - size * 1.3, 0))
     }
 
     const draw = () => {
@@ -75,8 +108,8 @@ export function ScrollSatellite() {
       const centre = shown + size / 2
       const slope = (xAt(centre + 1) - xAt(centre - 1)) / 2
       craft.style.transform = `translate(${(xAt(centre) - size / 2).toFixed(1)}px, ${shown.toFixed(1)}px) rotate(${(Math.atan(slope) * -40).toFixed(2)}deg)`
-      // The trail ends just behind the satellite.
-      clip.style.height = `${Math.max(centre - size * 0.2, 0).toFixed(1)}px`
+      // The trail ends just behind the cube.
+      clip.style.height = `${Math.max(centre - size * BODY * 0.3, 0).toFixed(1)}px`
 
       frame = shown === goal ? 0 : requestAnimationFrame(draw)
     }
@@ -113,7 +146,11 @@ export function ScrollSatellite() {
         </svg>
       </div>
       <div ref={sat} className="dp-sat">
-        <Image src="/images/departments/cubesat.webp" alt="" width={240} height={230} sizes="80px" />
+        {flat ? (
+          <Image src="/images/departments/cubesat.webp" alt="" width={240} height={230} sizes="80px" />
+        ) : (
+          <canvas ref={canvas} />
+        )}
       </div>
     </div>
   )

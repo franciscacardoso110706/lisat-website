@@ -2510,68 +2510,6 @@
     color: rgb(var(--fg-muted));
   }
 
-  .dp-tags {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem;
-    margin-top: 1.75rem;
-  }
-
-  .dp-tags li {
-    padding: 0.45rem 0.9rem;
-    border: 1px solid var(--rule-strong);
-    border-radius: 999px;
-    font-family: var(--font-display), system-ui, sans-serif;
-    font-size: 0.75rem;
-    color: rgb(var(--fg-muted));
-  }
-
-  /* ---- About ---- */
-  .dp-about {
-    display: grid;
-    gap: 2.5rem;
-  }
-
-  .dp-counts {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 2rem 1.5rem;
-    align-content: start;
-  }
-
-  .dp-count {
-    display: flex;
-    flex-direction: column;
-    gap: 0.5rem;
-    padding-top: 1rem;
-    border-top: 1px solid var(--rule);
-  }
-
-  .dp-count-num {
-    font-family: var(--font-display), system-ui, sans-serif;
-    font-size: clamp(2.5rem, 4.6vw, 3.75rem);
-    font-weight: 800;
-    line-height: 0.95;
-    letter-spacing: -0.04em;
-    color: rgb(var(--fg));
-  }
-
-  .dp-count-label {
-    font-family: var(--font-display), system-ui, sans-serif;
-    font-size: 0.6875rem;
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
-    color: rgb(var(--fg-muted));
-  }
-
-  @media (min-width: 1024px) {
-    .dp-about {
-      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
-      column-gap: 4rem;
-      align-items: start;
-    }
-  }
-
   /* ---- Team: an even grid of portraits ---- */
   .dp-people {
     display: grid;
@@ -2650,18 +2588,6 @@
     transition: color 0.3s ease;
   }
 
-  .dp-person-role {
-    margin-top: 0.2rem;
-    font-size: 0.8125rem;
-    color: rgb(var(--accent));
-  }
-
-  .dp-person-studies {
-    margin-top: 0.2rem;
-    font-size: 0.75rem;
-    color: rgb(var(--fg-faint));
-  }
-
   /* The photograph stays the same size: it only darkens and shows its label. */
   .dp-person:hover .dp-person-photo::after,
   .dp-person:focus-visible .dp-person-photo::after {
@@ -2699,98 +2625,32 @@
     }
   }
 
-  /* ---- Its part of the system ---- */
-  .dp-sys-hero {
+  /* ---- Intro: the department's part of the mission ---- */
+  /* The heading on the left, a few short paragraphs on the right. */
+  /* The heading on one line, the text below it. */
+  .dp-intro {
     display: grid;
-    gap: 2rem;
+    gap: 1.75rem;
   }
 
-  .dp-sys-media {
-    position: relative;
-    overflow: hidden;
-    aspect-ratio: 4 / 3;
-    border-radius: 1.5rem;
-    background-color: rgb(var(--lisat-midnight));
+  .dp-intro-copy {
+    max-width: 48rem;
   }
 
-  /* The LISAT-01 render is drawn on white: give it a white ground and let it
-     sit whole rather than cropped. */
-  .dp-sys-media--light {
-    background-color: rgb(var(--lisat-white));
-    border: 1px solid var(--rule);
-  }
-
-  .dp-sys-img {
-    object-fit: cover;
-    transition: transform 1.2s cubic-bezier(0.16, 1, 0.3, 1);
-  }
-
-  .dp-sys-img--contain {
-    object-fit: contain;
-    padding: 1.5rem;
-  }
-
-  .dp-sys-media:hover .dp-sys-img {
-    transform: scale(1.03);
-  }
-
-  .dp-sys-caption {
-    position: absolute;
-    left: 1rem;
-    bottom: 1rem;
-    padding: 0.4rem 0.8rem;
-    border-radius: 999px;
-    background-color: rgb(var(--lisat-midnight) / 0.7);
-    font-family: var(--font-display), system-ui, sans-serif;
-    font-size: 0.6875rem;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    color: rgb(var(--lisat-white));
-  }
-
-  .dp-sys-copy {
-    max-width: 34rem;
-    margin-top: 1.5rem;
-  }
-
-  .dp-sys-copy p {
-    font-size: 1rem;
-    line-height: 1.65;
+  .dp-intro-copy p {
+    font-size: clamp(1rem, 1.15vw, 1.125rem);
+    line-height: 1.7;
     color: rgb(var(--fg-muted));
   }
 
-  .dp-sys-copy p + p {
+  .dp-intro-copy p + p {
     margin-top: 1rem;
   }
 
-  /* The number and words inside each responsibility box (`.dp-box`). */
-  .dp-task-num {
-    font-family: var(--font-display), system-ui, sans-serif;
-    font-size: 0.75rem;
-    letter-spacing: 0.1em;
-    color: rgb(var(--accent));
-  }
-
-  .dp-task-text {
-    font-family: var(--font-display), system-ui, sans-serif;
-    font-size: 1rem;
-    font-weight: 500;
-    line-height: 1.4;
-    letter-spacing: -0.01em;
-    color: rgb(var(--fg));
-  }
-
-  @media (min-width: 1024px) {
-    /* Render left, words right: the showcase reads as a spread. */
-    .dp-sys-hero {
-      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
-      column-gap: 3.5rem;
-      align-items: center;
-    }
-
-    .dp-sys-media {
-      aspect-ratio: 16 / 11;
-      border-radius: 2rem;
+  /* Phones let the heading wrap; from tablets up it stays on one line. */
+  @media (min-width: 768px) {
+    .dp-intro-title {
+      white-space: nowrap;
     }
   }
 
@@ -2856,63 +2716,27 @@
   }
 
   /* ---- Type: Montserrat throughout, titles heavier and larger ---- */
-  .dp-v2 :is(.dp-title, .ed-title, .dp-count-num) {
+  .dp-v2 :is(.dp-title, .ed-title) {
     font-weight: 900;
   }
 
+  /* The department's name in the cover: large but not bold. */
   .dp-v2 .dp-title {
     font-size: clamp(3rem, 8vw, 7.5rem);
+    font-weight: 500;
+    letter-spacing: -0.03em;
   }
 
   .dp-v2 .ed-title.dp-h2 {
     font-size: clamp(2.25rem, 4.2vw, 3.5rem);
   }
 
-  .dp-v2 :is(.dp-brief-title, .dp-next-name) {
+  .dp-v2 .dp-next-name {
     font-weight: 800;
   }
 
   .dp-v2 .dp-next-name {
     font-size: clamp(1.625rem, 3vw, 2.5rem);
-  }
-
-  /* ---- About: the title on one line, the counts side by side below ---- */
-  .dp-v2 .dp-about {
-    display: block;
-  }
-
-  /* On wide screens the tagline stays on a single line, sized to fit the
-     longest one ("Assembly, integration and quality assurance."). */
-  @media (min-width: 1024px) {
-    .dp-v2 .dp-about .ed-title.dp-h2 {
-      font-size: min(2.7vw, 2.5rem);
-      letter-spacing: -0.02em;
-      white-space: nowrap;
-    }
-  }
-
-  .dp-v2 .dp-counts {
-    gap: 1rem;
-    margin-top: 2.5rem;
-  }
-
-  @media (min-width: 640px) {
-    .dp-v2 .dp-counts {
-      grid-template-columns: none;
-      grid-auto-columns: minmax(0, 1fr);
-      grid-auto-flow: column;
-      gap: 1.25rem;
-    }
-  }
-
-  /* No boxes and no rule: just the number in blue and its label. */
-  .dp-v2 .dp-count {
-    padding-top: 0;
-    border-top: 0;
-  }
-
-  .dp-v2 .dp-count-num {
-    color: rgb(var(--accent));
   }
 
   /* ---- Next department ---- */
@@ -3000,17 +2824,24 @@
     position: absolute;
     top: 0;
     left: 0;
-    width: 1.75rem;
+    /* The 3D cube fills about 62% of its square canvas (the rest is room
+       to turn, and its own blue shadow below), so the canvas is wider than
+       the lane while the cube itself stays inside it. */
+    width: 2.9rem;
     will-change: transform;
-    /* A light navy shadow behind the cube, falling to the left like the
-       portraits'. */
-    filter: drop-shadow(-5px 7px 7px rgb(18 41 107 / 0.35));
+  }
+
+  .dp-sat canvas {
+    display: block;
+    width: 100%;
+    aspect-ratio: 1;
   }
 
   .dp-sat img {
     display: block;
-    width: 100%;
+    width: 62%;
     height: auto;
+    margin: 19%;
   }
 
   /* The trail: a fine dashed blue line, shown only as far as the satellite
@@ -3044,7 +2875,7 @@
     }
 
     .dp-sat {
-      width: 2.75rem;
+      width: 4.5rem;
     }
   }
 
@@ -3054,139 +2885,13 @@
     }
 
     .dp-sat {
-      width: 3.5rem;
+      width: 5.75rem;
     }
   }
 
   /* The sections let the lines show through instead of painting over them. */
   .dp-orbits > :is(.tone-paper, .tone-cloud) {
     background-color: transparent;
-  }
-
-  /* ---- Glass boxes: the responsibilities ---- */
-  .dp-box {
-    border: 1px solid var(--dp-glass-edge);
-    border-radius: 1.25rem;
-    background-color: var(--dp-glass);
-    -webkit-backdrop-filter: blur(6px);
-    backdrop-filter: blur(6px);
-    transition:
-      transform 0.35s cubic-bezier(0.16, 1, 0.3, 1),
-      background-color 0.3s ease,
-      box-shadow 0.35s ease;
-  }
-
-  .dp-box:hover {
-    transform: scale(1.04);
-    background-color: var(--dp-glass-hover);
-    box-shadow: 0 14px 30px -18px rgb(var(--dp-navy-shadow) / 0.45);
-  }
-
-  /* The word under the pointer grows, then settles back when it leaves. */
-  .dp-word {
-    display: inline-block;
-    transform-origin: 50% 80%;
-    transition:
-      transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1),
-      color 0.2s ease;
-  }
-
-  .dp-word:hover {
-    transform: scale(1.35);
-    color: rgb(var(--accent));
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .dp-word {
-      transition: color 0.2s ease;
-    }
-
-    .dp-word:hover {
-      transform: none;
-    }
-  }
-
-  /* ---- Its part of the system: the role as a subtitle, then boxes ---- */
-  .dp-brief {
-    margin-top: 3rem;
-  }
-
-  .dp-brief-title {
-    max-width: 48rem;
-    margin-top: 0.75rem;
-    font-size: clamp(1.5rem, 2.6vw, 2.25rem);
-    line-height: 1.12;
-    color: rgb(var(--fg));
-  }
-
-  .dp-brief-sub {
-    display: flex;
-    flex-direction: column;
-    gap: 0.4rem;
-    max-width: 40rem;
-    margin-top: 1.25rem;
-    font-size: 0.9375rem;
-    line-height: 1.55;
-    color: rgb(var(--fg-muted));
-  }
-
-  .dp-boxes {
-    display: grid;
-    gap: 1.5rem;
-    margin-top: 2.5rem;
-  }
-
-  .dp-box {
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    gap: 1.75rem;
-    height: 100%;
-    min-height: 9.5rem;
-    padding: 1.75rem;
-  }
-
-  /* A little larger, so there is something for the growing words to do. */
-  .dp-box .dp-task-text {
-    font-size: 1.0625rem;
-    font-weight: 600;
-  }
-
-  @media (min-width: 640px) {
-    .dp-boxes {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-
-    .dp-box-cell {
-      grid-column: span var(--span-sm, 1);
-    }
-  }
-
-  @media (min-width: 1024px) {
-    .dp-brief {
-      margin-top: 4rem;
-    }
-
-    .dp-boxes {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 2.25rem;
-      margin-top: 3rem;
-    }
-
-    .dp-box-cell {
-      grid-column: span var(--span-lg, 1);
-    }
-
-    .dp-box {
-      min-height: 11.5rem;
-      padding: 2rem;
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .dp-box:hover {
-      transform: none;
-    }
   }
 
   /* ---- Testimonials: a locked box, a silver key, three postcards ---- */
@@ -3244,15 +2949,17 @@
     margin-top: 2.5rem;
   }
 
-  /* The box: a dark blue case with brushed metal fittings. A body, a lid
-     that lifts when the lock gives, a hasp the padlock hangs from, steel
-     corner guards, an engraved plate, and a darker base for depth. */
+  /* The box: a wooden chest painted blue. Planks with their grain showing
+     through the paint, an iron hasp held with nails, and LISAT stencilled
+     on the front. */
   .tm-box {
+    /* Wood grain: long streaks of noise, stretched along the planks. */
+    --tm-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='360' height='220'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.005 0.16' numOctaves='3' seed='7'/%3E%3CfeColorMatrix values='0 0 0 0 0.04 0 0 0 0 0.07 0 0 0 0 0.15 0 0 0 1.5 -0.6'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
     position: relative;
     width: min(21rem, 100%);
     height: 12rem;
     margin-bottom: 0.75rem;
-    border-radius: 0.9rem;
+    border-radius: 0.5rem;
     cursor: default;
     /* The shadow it casts on the page. */
     filter: drop-shadow(0 26px 22px rgb(12 23 40 / 0.35));
@@ -3267,134 +2974,84 @@
     outline-offset: 6px;
   }
 
+  /* The front: two painted planks below the lid. */
   .tm-box-body {
     position: absolute;
     inset: 0;
     overflow: hidden;
-    border: 1px solid #0a1630;
+    border: 2px solid #123068;
     border-radius: inherit;
     background:
-      /* Fine vertical grain, like brushed paint on metal. */
-      repeating-linear-gradient(90deg, rgb(255 255 255 / 0.025) 0 1px, transparent 1px 4px),
-      /* Light from above, falling off toward the base. */
-      linear-gradient(180deg, #1e3f8f 0%, #15307a 40%, #0f2257 78%, #0a1838 100%);
+      /* The seam between the two planks, and its lit lower edge. */
+      linear-gradient(180deg, transparent calc(67% - 2px), rgb(6 16 40 / 0.75) calc(67% - 2px), rgb(6 16 40 / 0.75) 67%, rgb(255 255 255 / 0.12) 67%, rgb(255 255 255 / 0.12) calc(67% + 1px), transparent calc(67% + 1px)),
+      /* The grain, then the paint, lighter at the top. */
+      var(--tm-grain),
+      linear-gradient(180deg, #2a5cb0 0%, #2150a0 45%, #1a4389 80%, #15386f 100%);
+    background-size: auto, 360px 220px, auto;
     box-shadow:
-      inset 0 1px 0 rgb(255 255 255 / 0.18),
-      inset 0 -10px 0 #081430,
-      inset 0 -11px 0 rgb(255 255 255 / 0.06),
-      inset 8px 0 14px -10px rgb(255 255 255 / 0.18),
-      inset -8px 0 14px -10px rgb(0 0 0 / 0.5);
+      inset 0 -9px 0 rgb(8 22 54 / 0.55),
+      inset 6px 0 12px -8px rgb(255 255 255 / 0.15),
+      inset -6px 0 12px -8px rgb(0 0 0 / 0.45);
   }
 
-  /* The engraved plate on the front. */
+  /* LISAT stencilled on the front in white paint, a little worn. */
   .tm-plate {
     position: absolute;
     left: 50%;
-    bottom: 1.6rem;
-    padding: 0.3rem 0.75rem;
-    border: 1px solid #6f7a87;
-    border-radius: 0.25rem;
-    background: linear-gradient(180deg, #e9edf2, #b7bfc9 60%, #9ba4af);
-    box-shadow:
-      inset 0 1px 0 rgb(255 255 255 / 0.8),
-      0 1px 2px rgb(0 0 0 / 0.4);
+    bottom: 1.35rem;
     font-family: var(--font-display), system-ui, sans-serif;
-    font-size: 0.5625rem;
-    font-weight: 700;
-    letter-spacing: 0.18em;
+    font-size: 0.75rem;
+    font-weight: 800;
+    letter-spacing: 0.28em;
     text-transform: uppercase;
     white-space: nowrap;
-    /* Cut into the plate: dark letters with a light edge below. */
-    color: #4a5563;
-    text-shadow: 0 1px 0 rgb(255 255 255 / 0.7);
+    color: rgb(240 243 247 / 0.82);
+    /* The grain shows through the paint of the letters. */
+    -webkit-mask-image: var(--tm-grain), linear-gradient(#000, #000);
+    -webkit-mask-composite: source-out;
+    mask-image: var(--tm-grain), linear-gradient(#000, #000);
+    mask-composite: exclude;
     transform: translateX(-50%);
   }
 
-  /* The lid: the top third of the case, with a seam below it. */
+  /* The lid: one wide plank, its edge catching the light. */
   .tm-box-lid {
     position: absolute;
     inset: 0 0 auto;
     z-index: 1;
     height: 34%;
-    border: 1px solid #0a1630;
-    border-radius: 0.9rem 0.9rem 0.3rem 0.3rem;
+    border: 2px solid #123068;
+    border-radius: 0.5rem 0.5rem 0.2rem 0.2rem;
     background:
-      repeating-linear-gradient(90deg, rgb(255 255 255 / 0.025) 0 1px, transparent 1px 4px),
-      linear-gradient(180deg, #2a52ad 0%, #1d3f8f 55%, #163379 100%);
+      var(--tm-grain),
+      linear-gradient(180deg, #3165bd 0%, #2858aa 50%, #1f4a95 100%);
+    background-size: 360px 220px, auto;
+    background-position: 0 -60px, 0 0;
     box-shadow:
-      inset 0 1px 0 rgb(255 255 255 / 0.28),
-      inset 0 -2px 0 rgb(0 0 0 / 0.35),
+      inset 0 2px 0 rgb(255 255 255 / 0.2),
+      inset 0 -3px 0 rgb(0 0 0 / 0.35),
       0 3px 5px -2px rgb(0 0 0 / 0.55);
     transform-origin: 6% 100%;
     transition: transform 0.6s cubic-bezier(0.34, 1.4, 0.64, 1) 0.15s;
   }
 
-  /* The hasp: a steel plate with two screws, where the padlock hangs. */
+  /* The hasp: a blackened iron plate held by two nails. */
   .tm-hasp {
     position: absolute;
     left: 50%;
     bottom: -0.55rem;
     width: 2.6rem;
     height: 1.35rem;
-    border: 1px solid #5e6975;
-    border-radius: 0.3rem;
+    border: 1px solid #1d2126;
+    border-radius: 0.2rem;
     background:
-      radial-gradient(circle at 22% 50%, #6f7a87 0 1.6px, #e9edf2 2.2px, transparent 2.6px),
-      radial-gradient(circle at 78% 50%, #6f7a87 0 1.6px, #e9edf2 2.2px, transparent 2.6px),
-      linear-gradient(180deg, #eef1f5, #b9c1cb 60%, #949eaa);
+      radial-gradient(circle at 22% 50%, #c9ced5 0 0.8px, #4a5058 1.6px, #2a2e34 2.4px, transparent 2.8px),
+      radial-gradient(circle at 78% 50%, #c9ced5 0 0.8px, #4a5058 1.6px, #2a2e34 2.4px, transparent 2.8px),
+      linear-gradient(180deg, #6b717a, #42474f 55%, #2b2f35);
     box-shadow:
-      inset 0 1px 0 rgb(255 255 255 / 0.8),
-      0 2px 3px rgb(0 0 0 / 0.45);
+      inset 0 1px 0 rgb(255 255 255 / 0.25),
+      0 2px 3px rgb(0 0 0 / 0.5);
     transform: translateX(-50%);
-  }
-
-  /* Steel guards on the four corners, each with a rivet. */
-  .tm-corner {
-    position: absolute;
-    z-index: 2;
-    width: 1.5rem;
-    height: 1.5rem;
-    background:
-      radial-gradient(circle at 60% 60%, #f4f7fa 0 1px, #8a94a0 1.6px, transparent 2.4px),
-      linear-gradient(135deg, #f1f4f8, #b9c1cb 55%, #7d8793);
-    box-shadow:
-      inset 0 1px 0 rgb(255 255 255 / 0.7),
-      0 1px 2px rgb(0 0 0 / 0.5);
-    pointer-events: none;
-  }
-
-  .tm-corner--tl {
-    top: -1px;
-    left: -1px;
-    border-radius: 0.9rem 0.2rem 0.2rem 0.2rem;
-    clip-path: polygon(0 0, 100% 0, 100% 40%, 40% 40%, 40% 100%, 0 100%);
-  }
-
-  .tm-corner--tr {
-    top: -1px;
-    right: -1px;
-    border-radius: 0.2rem 0.9rem 0.2rem 0.2rem;
-    clip-path: polygon(0 0, 100% 0, 100% 100%, 60% 100%, 60% 40%, 0 40%);
-  }
-
-  .tm-corner--bl {
-    bottom: -1px;
-    left: -1px;
-    border-radius: 0.2rem 0.2rem 0.2rem 0.9rem;
-    clip-path: polygon(0 0, 40% 0, 40% 60%, 100% 60%, 100% 100%, 0 100%);
-  }
-
-  .tm-corner--br {
-    right: -1px;
-    bottom: -1px;
-    border-radius: 0.2rem 0.2rem 0.9rem 0.2rem;
-    clip-path: polygon(60% 0, 100% 0, 100% 100%, 0 100%, 0 60%, 60% 60%);
-  }
-
-  /* The guards on the lid go up with it. */
-  .tm[data-open] :is(.tm-corner--tl, .tm-corner--tr) {
-    opacity: 0;
-    transition: opacity 0.2s ease 0.15s;
   }
 
   /* Inside the case: a dark well with light coming up out of it, seen
@@ -3404,7 +3061,7 @@
     inset: 0 0 auto;
     z-index: 1;
     height: 34%;
-    border-radius: 0.9rem 0.9rem 0 0;
+    border-radius: 0.5rem 0.5rem 0 0;
     background:
       radial-gradient(70% 90% at 50% 100%, rgb(var(--lisat-blue-soft) / 0.85), transparent 70%),
       linear-gradient(180deg, #040b1c, #0a1838);
