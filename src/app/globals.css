@@ -5924,3 +5924,29 @@
     scroll-behavior: auto !important;
   }
 }
+
+/* Touch screens: a finger-sized area around the footer's small links.
+   Nothing on screen moves or changes; only the area that answers a tap
+   grows, and never as far as the next link. */
+@media (pointer: coarse) {
+  .ft-link,
+  .ft-button,
+  .ft a[href="/studio"] {
+    position: relative;
+  }
+  .ft-link::after,
+  .ft-button::after,
+  .ft a[href="/studio"]::after {
+    content: '';
+    position: absolute;
+  }
+  .ft-link::after {
+    inset: -6px -6px;
+  }
+  .ft-button::after {
+    inset: -4px 0;
+  }
+  .ft a[href="/studio"]::after {
+    inset: -14px -6px;
+  }
+}

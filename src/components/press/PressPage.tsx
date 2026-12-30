@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useRef } from "react";
 import Image from "next/image";
+import { useEffect, useRef } from "react";
 import "./press.css";
 // @ts-ignore -- plain JavaScript module, no type file
 import { createPressPage } from "./press.js";
@@ -29,6 +29,11 @@ const Out = () => (
 const RingDeco = () => (
   <svg viewBox="0 0 600 600" aria-hidden="true"><circle cx="300" cy="300" r="240" /><circle cx="300" cy="300" r="170" /><circle className="pr-c-moon" cx={moon.x} cy={moon.y} r="26" /></svg>
 );
+const ROUTES = [
+  { name: "Press & media", text: "Interviews, images and information about the team or LISAT-01.", subject: "Press enquiry — LISAT" },
+  { name: "Partnerships & sponsorship", text: "For companies, labs and institutions that want to support the mission.", subject: "Partnership proposal — LISAT" },
+  { name: "Join the team", text: "For students who want to work on the satellite, in any department.", subject: "Joining LISAT" },
+];
 const v = (o: Record<string, string>) => o as React.CSSProperties;
 
 export function PressPage() {
@@ -44,10 +49,12 @@ export function PressPage() {
     <div ref={root} className="pr" id="press">
       {/* Hero */}
       <section className="pr-sec pr-hero pr-night tone-void" aria-labelledby="pr-title">
-        {/* Earth at night over Portugal, the same view as the Mission opening, with a light on Lisbon */}
+        {/* Earth at night over Portugal, the same view as the Mission opening, with a signal going out from Lisbon */}
         <div className="pr-earth" aria-hidden="true">
           <div className="pr-earth-in">
-            <img className="pr-earth-img" src={EARTH} alt="" width={2400} height={1350} decoding="async" />
+            <img className="pr-earth-img" src={EARTH} alt="" width={2400} height={1350} />
+            {/* A signal going out from Lisbon across the ocean */}
+            <svg className="pr-orbit-svg" viewBox="0 0 2400 1350" preserveAspectRatio="none" aria-hidden="true"><g className="pr-waves" transform="translate(1769 626) rotate(-18) scale(1 .62)"><circle className="pr-wave" r="900" style={v({ "--i": "0" })} /><circle className="pr-wave" r="900" style={v({ "--i": "1" })} /><circle className="pr-wave" r="900" style={v({ "--i": "2" })} /><circle className="pr-wave" r="900" style={v({ "--i": "3" })} /></g></svg>
             <span className="pr-lisbon"><i /><i /><b>Lisbon</b></span>
           </div>
         </div>
@@ -62,10 +69,6 @@ export function PressPage() {
             <div className="pr-btns pr-up" style={v({ "--d": ".65s" })}>
               <a className="pr-btn pr-btn-solid" href={MAIL}>Press enquiry <Arrow /></a>
               <a className="pr-btn pr-btn-line" href="#pr-coverage">See all stories</a>
-            </div>
-            <div className="pr-outlets pr-up" style={v({ "--d": ".85s" })}>
-              <p>Featured in</p>
-              <ul>{outlets.map((o) => <li key={o}>{o}</li>)}</ul>
             </div>
           </div>
         </div>
@@ -107,9 +110,8 @@ export function PressPage() {
               <span className="pr-row" style={v({ "--d": ".2s" })}><span><b>version.</b></span></span>
             </h2>
             <p className="pr-about pr-up" style={v({ "--d": ".4s" })} id="pr-about">
-              LISAT (Lisbon’s New Satellite) is a student team at Instituto Superior Técnico, in Lisbon, building LISAT-01: a 1U CubeSat that will pick up the AIS signals ships broadcast and help monitor Portugal’s waters from orbit. The mission responds to a challenge set by the Portuguese Navy, and LISAT-01 is one of four finalists in CubeSat Portugal, the Portuguese Space Agency’s competition for university students.
+              LISAT is a student team at Instituto Superior Técnico, in Lisbon, building LISAT-01: a 1U CubeSat that will pick up the AIS signals ships broadcast and help monitor Portugal’s waters from orbit. The mission responds to a challenge set by the Portuguese Navy, and LISAT-01 is one of four finalists in CubeSat Portugal, the Portuguese Space Agency’s competition for university students.
             </p>
-            <button className="pr-btn pr-btn-line pr-copy pr-up" style={v({ "--d": ".5s" })} type="button" data-copy="#pr-about">Copy text</button>
           </div>
           <div data-reveal>
             <ul className="pr-facts">
@@ -142,16 +144,13 @@ export function PressPage() {
                 <span className="pr-row" style={v({ "--d": ".2s" })}><span><b>so far.</b></span></span>
               </h2>
             </div>
+            <p className="pr-text pr-up" style={v({ "--d": ".4s" })}>Choose a type, then open a story to see what it covers.</p>
           </div>
           <div className="pr-filters" data-reveal>
             <div className="pr-tiles" role="group" aria-label="Filter by type">
               {TYPES.map(([t, name]) => (
                 <button key={t} className="pr-tile" type="button" data-type={t} aria-pressed={t === "all"}>{name}</button>
               ))}
-            </div>
-            <div className="pr-years" role="group" aria-label="Filter by year">
-              <button className="pr-year" type="button" data-year="all" aria-pressed="true">All years</button>
-              {[...years].reverse().map((y) => <button key={y} className="pr-year" type="button" data-year={y} aria-pressed="false">{y}</button>)}
             </div>
           </div>
           <ul className="pr-list">
@@ -195,20 +194,39 @@ export function PressPage() {
       </section>
 
       {/* Contact: full-width blue band, straight into the footer */}
-      <section className="pr-sec pr-band pr-contact tone-void" aria-labelledby="pr-contact-title">
-        <RingDeco />
-        <div className="pr-wrap" data-reveal>
-          <p className="pr-label pr-up">Press contact</p>
-          <h2 className="pr-h2" id="pr-contact-title">
-            <span className="pr-row"><span>Writing about</span></span>{" "}
-            <span className="pr-row" style={v({ "--d": ".2s" })}><span><b>LISAT?</b></span></span>
-          </h2>
-          <p className="pr-text pr-up" style={v({ "--d": ".4s" })}>For interviews, images or information about the team or LISAT-01, send us an email.</p>
-          <div className="pr-btns pr-up" style={v({ "--d": ".5s" })}><a className="pr-btn" href={MAIL}>Email the team <Arrow /></a></div>
-          <p className="pr-mail pr-up" style={v({ "--d": ".6s" })}>geral@lisat.space</p>
+      {/* Get in touch: the footer link points here (/press#press-contact). Details from the Contact page. */}
+      <section className="pr-sec pr-band pr-contact tone-void" id="press-contact" aria-labelledby="pr-contact-title">
+        <div className="pr-wrap pr-contact-grid">
+          <div data-reveal>
+            <p className="pr-label pr-up">Get in touch</p>
+            <h2 className="pr-h2" id="pr-contact-title">
+              <span className="pr-row"><span>Writing about</span></span>{" "}
+              <span className="pr-row" style={v({ "--d": ".2s" })}><span><b>LISAT?</b></span></span>
+            </h2>
+            <p className="pr-text pr-up" style={v({ "--d": ".35s" })}>Press, partnerships or joining the team: every message goes to the same inbox.</p>
+            <a className="pr-contact-mail pr-up" style={v({ "--d": ".45s" })} href="mailto:geral@lisat.space">geral@lisat.space</a>
+            <dl className="pr-contact-info pr-up" style={v({ "--d": ".55s" })}>
+              <div><dt>Phone</dt><dd><a href="tel:+351926847850">+351 926 847 850</a></dd></div>
+              <div><dt>Address</dt><dd>Instituto Superior Técnico, Taguspark, Av. Prof. Dr. Cavaco Silva, 2744-016 Porto Salvo</dd></div>
+              <div><dt>Follow</dt><dd><a href="https://www.instagram.com/lisat.space" target="_blank" rel="noopener">Instagram</a> · <a href="https://www.linkedin.com/company/lisat-space" target="_blank" rel="noopener">LinkedIn</a></dd></div>
+            </dl>
+          </div>
+          <div data-reveal>
+            <p className="pr-routes-head pr-up">What is it about?</p>
+            <ul className="pr-routes pr-up" style={v({ "--d": ".2s" })}>
+              {ROUTES.map((r) => (
+                <li key={r.name}>
+                  <a className="pr-route" href={`mailto:geral@lisat.space?subject=${encodeURIComponent(r.subject)}`}>
+                    <span className="pr-route-name">{r.name}</span>
+                    <span className="pr-route-text">{r.text}</span>
+                    <span className="pr-route-go" aria-hidden="true"><Arrow /></span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
         </div>
       </section>
-      <div className="pr-toast" role="status">Copied</div>
     </div>
   );
 }

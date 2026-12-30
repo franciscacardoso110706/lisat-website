@@ -1,6 +1,7 @@
 import Image from 'next/image'
 import Link from 'next/link'
 import { footerCtas, footerNav, site, socials } from '@/data/site'
+import { FooterLink } from './FooterLink'
 
 /**
  * The close of every page, as drawn in Figma: the large mark, three short
@@ -45,9 +46,9 @@ export function Footer() {
                   <ul className="mt-3 space-y-3 md:mt-5">
                     {group.items.map((item) => (
                       <li key={item.href}>
-                        <Link href={item.href} className="ft-link">
+                        <FooterLink href={item.href} className="ft-link">
                           {item.label}
-                        </Link>
+                        </FooterLink>
                       </li>
                     ))}
                   </ul>
