@@ -115,7 +115,7 @@ export const footerNav: { title: string; items: NavItem[] }[] = [
     title: 'Contact',
     items: [
       { label: 'Get in touch', href: '/contact' },
-      { label: 'Press', href: '/contact#press' },
+      { label: 'Press', href: '/press' },
     ],
   },
 ]

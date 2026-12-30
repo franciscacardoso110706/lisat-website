@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
+import { MissionOpening } from '@/components/mission/MissionOpening'
 import { MissionSpacecraft } from '@/components/mission/MissionSpacecraft'
-import { MissionIntro } from '@/components/mission/MissionIntro'
-import { MissionOverview } from '@/components/mission/MissionOverview'
+import { MissionStory } from '@/components/mission/MissionStory'
 import { MissionJourney } from '@/components/mission/MissionJourney'
 import { MissionCompetition } from '@/components/mission/MissionCompetition'
 import { mission } from '@/data/mission'
@@ -29,26 +29,22 @@ const jsonLd = {
 export default function MissionPage() {
   return (
     <>
+      {/*
+        Chapter 01, the opening: the Earth at night from orbit, full width
+        and from the very top, behind the header (its tone-void class gives
+        the header its white type, as over the Updates cover). It holds
+        while it plays, so nothing above it may clip it (no overflow hidden).
+        The page's one h1 is its title.
+      */}
+      <MissionOpening />
+
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
 
-      {/*
-        The opening IS the page. There is no hero in front of it: clicking
-        "Mission" puts the reader inside the story — the problem, then
-        LISAT-01, then how it works — as one pinned sequence.
-
-        The old hero and the static mission explanation that used to sit here
-        said the same things again afterwards, so they are gone.
-      */}
-      <MissionIntro />
-
-      {/*
-        What the mission is — offered, not imposed. The reader chooses to open
-        it; scrolling straight past is a legitimate reading of the page.
-      */}
-      <MissionOverview />
+      {/* Chapter 02, the idea, straight after it on the same #FCFCFA. */}
+      <MissionStory />
 
       {/* The spacecraft, then the road to flying it. */}
       <MissionSpacecraft />

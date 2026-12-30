@@ -3,10 +3,17 @@
 import Image from 'next/image'
 import Link from 'next/link'
 import { useEffect, useRef, useState } from 'react'
-import { motion, useTransform, type MotionValue } from 'framer-motion'
+import {
+  motion,
+  useMotionValueEvent,
+  useTransform,
+  type MotionValue,
+} from 'framer-motion'
 import { ArrowRight } from 'lucide-react'
 import { useRange, useSectionScroll } from '@/lib/motion'
 import { clsx } from '@/lib/utils'
+// The same LISAT-01 model that travels along the Mission page timeline.
+import { createSatellite } from '@/components/mission/journey-satellite.js'
 
 /**
  * The scroll-driven parts of the Join Us page.
@@ -71,9 +78,9 @@ export interface Moment {
 }
 
 /**
- * A timeline with a traveller. A small blue cube starts at the first stop and,
+ * A timeline with a traveller. A small LISAT-01 starts at the first stop and,
  * as the reader scrolls, hops from stop to stop, leaving a blue trail behind
- * it. Each stop lights up when the cube lands on it.
+ * it. Each stop lights up when the satellite lands on it.
  */
 export function ExperienceMoments({ moments }: { moments: Moment[] }) {
   const { ref, progress } = useSectionScroll<HTMLOListElement>([
@@ -112,26 +119,41 @@ export function ExperienceMoments({ moments }: { moments: Moment[] }) {
     mid,
     mid.map((_, k) => (k % 2 === 0 ? 0 : k % 4 === 1 ? 34 : -34)),
   )
-  const hopScale = useTransform(progress, mid, mid.map((_, k) => (k % 2 === 0 ? 1 : 1.6)))
-  const spinY = useTransform(progress, [0, 1], [0, 360 * stopCount])
+  const hopScale = useTransform(progress, mid, mid.map((_, k) => (k % 2 === 0 ? 0.625 : 1)))
+
+  // The satellite turns once per stop. Without WebGL it shows a still picture.
+  const canvas = useRef<HTMLCanvasElement>(null)
+  const craft = useRef<ReturnType<typeof createSatellite>>(null)
+  const [flat, setFlat] = useState(false)
+  useEffect(() => {
+    if (!canvas.current) return
+    const satellite = createSatellite(canvas.current, {
+      faces: '/images/mission/lisat-01-faces-small.webp',
+      onReady: undefined,
+    })
+    if (!satellite) setFlat(true)
+    satellite?.scroll(progress.get() * stopCount)
+    craft.current = satellite
+    return () => satellite?.destroy()
+  }, [progress, stopCount])
+  useMotionValueEvent(progress, 'change', (p) => craft.current?.scroll(p * stopCount))
 
   return (
     <ol ref={ref} className="jx-list">
       <span className="jx-line" aria-hidden="true" />
       <motion.span className="jx-line jx-line--fill" aria-hidden="true" style={{ height: trail, bottom: 'auto' }} />
       <motion.span className="jx-traveller" aria-hidden="true" style={{ y, x: hopX, scale: hopScale }}>
-        <motion.span className="jx-cube" style={{ rotateX: -28, rotateY: spinY }}>
-          {[
-            'jx-cube-face--f',
-            'jx-cube-face--b',
-            'jx-cube-face--l',
-            'jx-cube-face--r',
-            'jx-cube-face--t',
-            'jx-cube-face--u',
-          ].map((face) => (
-            <span key={face} className={`jx-cube-face ${face}`} />
-          ))}
-        </motion.span>
+        <canvas ref={canvas} className="jx-craft" />
+        {flat && (
+          <Image
+            src="/images/departments/cubesat.png"
+            alt=""
+            width={320}
+            height={288}
+            sizes="96px"
+            className="jx-craft object-contain p-8"
+          />
+        )}
       </motion.span>
       {moments.map((moment, i) => (
         <MomentRow
