@@ -77,6 +77,9 @@ export interface Moment {
   position?: string
 }
 
+/** Full turns the satellite makes from the first stop to the end of the line. */
+const TURNS = 2
+
 /**
  * A timeline with a traveller. A small LISAT-01 starts at the first stop and,
  * as the reader scrolls, hops from stop to stop, leaving a blue trail behind
@@ -121,7 +124,8 @@ export function ExperienceMoments({ moments }: { moments: Moment[] }) {
   )
   const hopScale = useTransform(progress, mid, mid.map((_, k) => (k % 2 === 0 ? 0.625 : 1)))
 
-  // The satellite turns once per stop. Without WebGL it shows a still picture.
+  // The satellite turns gently, twice over the whole timeline. Without WebGL
+  // it shows a still picture.
   const canvas = useRef<HTMLCanvasElement>(null)
   const craft = useRef<ReturnType<typeof createSatellite>>(null)
   const [flat, setFlat] = useState(false)
@@ -132,11 +136,11 @@ export function ExperienceMoments({ moments }: { moments: Moment[] }) {
       onReady: undefined,
     })
     if (!satellite) setFlat(true)
-    satellite?.scroll(progress.get() * stopCount)
+    satellite?.scroll(progress.get() * TURNS)
     craft.current = satellite
     return () => satellite?.destroy()
-  }, [progress, stopCount])
-  useMotionValueEvent(progress, 'change', (p) => craft.current?.scroll(p * stopCount))
+  }, [progress])
+  useMotionValueEvent(progress, 'change', (p) => craft.current?.scroll(p * TURNS))
 
   return (
     <ol ref={ref} className="jx-list">
