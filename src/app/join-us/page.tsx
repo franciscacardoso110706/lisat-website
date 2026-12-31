@@ -1,6 +1,5 @@
 import type { Metadata } from 'next'
 import Image from 'next/image'
-import Link from 'next/link'
 import { Container, Section } from '@/components/ui/Section'
 import { ButtonAnchor, ButtonLink } from '@/components/ui/Button'
 import { RevealLines } from '@/components/ui/RevealLines'
@@ -9,7 +8,6 @@ import { OrbitBackdrop } from '@/components/ui/OrbitBackdrop'
 import { Starfield } from '@/components/ui/Starfield'
 import { ExperienceMoments, type Moment } from '@/components/join/JoinMotion'
 import { recruitment, statusCopy } from '@/data/recruitment'
-import { departmentRoute, departments } from '@/data/departments'
 import { contact, site } from '@/data/site'
 import { mission } from '@/data/mission'
 import { clsx } from '@/lib/utils'
@@ -129,18 +127,23 @@ export default function JoinUsPage() {
         </Container>
       </Section>
 
-      {/* ── One mission, different ways to build it ──────────────────── */}
-      <Section tone="ice" join="soft" spacing="none" className="relative py-20 md:py-32">
+      {/* ── Who we're looking for, and where they fit ────────────────── */}
+      <Section tone="ice" join="soft" spacing="none" className="relative py-16 md:py-24">
         <Container wide>
-          <div className="grid gap-10 lg:grid-cols-12 lg:items-end">
-            <RevealLines
-              className="text-display-md lg:col-span-7"
-              lines={['One mission.', 'Different ways', 'to build it.']}
-            />
-            <div className="lg:col-span-4 lg:col-start-9 lg:pb-2">
-              <p className="text-lead text-fg-muted">
-                From spacecraft engineering to the work that makes the mission
-                possible.
+          <div className="grid gap-8 lg:grid-cols-12 lg:items-end">
+            <div className="lg:col-span-7">
+              <p className="section-label text-accent">Who we&rsquo;re looking for</p>
+              <RevealLines
+                className="mt-6 text-display-md"
+                lines={['Curious.', 'Committed.', { text: 'Ready to learn.', className: 'text-brand' }]}
+              />
+            </div>
+            <div className="lg:col-span-5 lg:pb-2">
+              <p className="max-w-md text-lead text-fg-muted">
+                One mission, many ways to build it, from spacecraft engineering
+                to the work that makes it possible. No space experience needed.
+                Most of the team is at {site.institution}, with members from
+                FCUL and ISEG too.
               </p>
               <ButtonLink href="/departments" arrow className="mt-7">
                 Explore our departments
@@ -148,53 +151,10 @@ export default function JoinUsPage() {
             </div>
           </div>
         </Container>
-
-        {/* The departments, drifting by. */}
-        <div className="jd-flow mt-14 md:mt-20" aria-label="Our departments">
-          <div className="flow-track jd-track">
-            {[0, 1].map((copyIndex) => (
-              <ul key={copyIndex} className="jd-set" aria-hidden={copyIndex === 1}>
-                {departments
-                  .filter((d) => d.slug !== 'board')
-                  .map((d) => {
-                    const href = departmentRoute(d.slug)
-                    return (
-                      <li key={d.slug}>
-                        {href ? (
-                          <Link href={href} className="jd-chip-pill" tabIndex={copyIndex === 1 ? -1 : undefined}>
-                            {d.name}
-                          </Link>
-                        ) : (
-                          <span className="jd-chip-pill">{d.name}</span>
-                        )}
-                      </li>
-                    )
-                  })}
-              </ul>
-            ))}
-          </div>
-        </div>
-      </Section>
-
-      {/* ── Who we're looking for ────────────────────────────────────── */}
-      <Section tone="cloud" join="soft" spacing="none" className="py-20 md:py-32">
-        <Container wide>
-          <div className="max-w-3xl">
-            <p className="section-label text-accent">Who we&rsquo;re looking for</p>
-            <RevealLines
-              className="mt-7 text-display-md"
-              lines={['Curious.', 'Committed.', { text: 'Ready to learn.', className: 'text-brand' }]}
-            />
-            <p className="mt-8 max-w-xl text-lead text-fg-muted">
-              No space experience needed. Most of the team is at{' '}
-              {site.institution}, with members from FCUL and ISEG too.
-            </p>
-          </div>
-        </Container>
       </Section>
 
       {/* ── Apply ────────────────────────────────────────────────────── */}
-      <Section tone="void" join="curve" spacing="none" id="apply" className="scroll-mt-[var(--nav-height)] py-20 md:py-32">
+      <Section tone="void" join="curve" spacing="none" id="apply" className="scroll-mt-[var(--nav-height)] py-16 md:py-24">
         <OrbitBackdrop
           className="-right-56 -top-48 h-[820px] w-[820px]"
           opacity={0.35}
@@ -231,45 +191,22 @@ export default function JoinUsPage() {
                 </ButtonLink>
               </div>
 
-              <dl className="mt-12 grid max-w-xl grid-cols-2 gap-6 border-t border-rule pt-6 sm:grid-cols-3">
-                {recruitment.status !== 'interest' ? (
-                  <div>
-                    <dt className="eyebrow text-fg-faint">
-                      {isOpen ? 'Window' : 'Last cycle'}
-                    </dt>
-                    <dd className="mt-1.5 text-sm text-fg">{recruitment.window}</dd>
-                  </div>
-                ) : null}
-                <div>
-                  <dt className="eyebrow text-fg-faint">Process</dt>
-                  <dd className="mt-1.5 text-sm text-fg">
-                    {recruitment.averageTimeline}
-                  </dd>
-                </div>
-                <div>
-                  <dt className="eyebrow text-fg-faint">Mode</dt>
-                  <dd className="mt-1.5 text-sm text-fg">{recruitment.mode}</dd>
-                </div>
-              </dl>
             </div>
 
             <Reveal className="lg:col-span-5">
-              <div className="relative aspect-[4/5] overflow-hidden rounded-panel sm:aspect-[4/3] lg:aspect-[4/5]">
+              <div className="relative aspect-[3/2] overflow-hidden rounded-panel">
                 <Image
                   src="/images/updates/bootcamp-01.jpg"
                   alt="The LISAT team together at the CubeSat Portugal bootcamp"
                   fill
-                  sizes="(min-width: 1024px) 40vw, 100vw"
-                  className="object-cover object-[50%_45%]"
+                  sizes="(min-width: 1024px) 50vw, 100vw"
+                  className="object-cover"
                 />
               </div>
-              <p className="eyebrow mt-4 text-fg-faint">
-                {site.name} · CubeSat Portugal bootcamp
-              </p>
             </Reveal>
           </div>
 
-          <p className="mt-14 font-mono text-xs text-fg-faint">
+          <p className="mt-10 font-mono text-xs text-fg-faint">
             Questions?{' '}
             <a
               href={`mailto:${contact.email}`}

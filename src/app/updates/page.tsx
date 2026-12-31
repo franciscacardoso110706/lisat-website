@@ -3,8 +3,8 @@ import { Container, Section } from '@/components/ui/Section'
 import { CtaBand } from '@/components/ui/CtaBand'
 import { UpdatesCover } from '@/components/updates/UpdatesCover'
 import { LatestUpdates } from '@/components/updates/LatestUpdates'
-import { UpdatesByCategory } from '@/components/updates/UpdatesByCategory'
-import { activeCategories, categoryLabel, updates } from '@/data/updates'
+import { ArchiveLookbook } from '@/components/updates/ArchiveLookbook'
+import { categoryLabel, updates } from '@/data/updates'
 import { socials } from '@/data/site'
 
 export const metadata: Metadata = {
@@ -35,6 +35,11 @@ const coverFaces = coverSource.map((u) => ({
  * twice on the page.
  */
 const archive = updates.slice(4)
+const archiveYears = archive.map((u) => u.date.slice(0, 4)).sort()
+const archiveSpan =
+  archiveYears[0] === archiveYears[archiveYears.length - 1]
+    ? archiveYears[0]
+    : `${archiveYears[0]} — ${archiveYears[archiveYears.length - 1]}`
 
 /**
  * The mission journal.
@@ -52,21 +57,23 @@ export default function UpdatesPage() {
 
       <LatestUpdates updates={latest} />
 
-      {/* The heading and the rows below it share the same white page. */}
-      <Section tone="paper" spacing="none" id="archive" className="pb-12 pt-20 md:pb-16 md:pt-24">
+      {/* The rest of the stories, as a lookbook of their photographs grouped
+          by theme. Its title sits in the middle of the frame. */}
+      <Section
+        tone="paper"
+        spacing="none"
+        clip={false}
+        id="archive"
+        className="pb-12 pt-4 md:pb-16 md:pt-6"
+      >
         <Container wide>
-          <p className="eyebrow text-fg-muted">Archive</p>
-          <h2 className="mt-3 font-display text-[clamp(2rem,4.2vw,3.5rem)] font-extrabold uppercase leading-[1.05] tracking-[0.01em] text-fg">
-            More from
-            <br />
-            <span className="text-[#2e61d3]">the mission.</span>
-          </h2>
-        </Container>
-      </Section>
-
-      <Section tone="paper" spacing="none" clip={false} className="pb-4 pt-0 md:pb-6">
-        <Container wide className="relative">
-          <UpdatesByCategory updates={archive} categories={activeCategories} />
+          <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2 text-xs uppercase tracking-[0.2em] text-fg-muted">
+            <p className="eyebrow">Archive</p>
+            <p>
+              {archiveSpan} <span aria-hidden="true">/</span> {archive.length} stories
+            </p>
+          </div>
+          <ArchiveLookbook updates={archive} />
         </Container>
       </Section>
 

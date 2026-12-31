@@ -19,7 +19,7 @@ export function LatestUpdates({ updates }: { updates: Update[] }) {
   if (updates.length === 0) return null
 
   return (
-    <Section tone="paper" join="curve" spacing="none" id="latest" className="py-16 md:py-20">
+    <Section tone="paper" join="curve" spacing="none" id="latest" className="pb-8 pt-16 md:pb-10 md:pt-20">
       <Container wide>
         <div className="flex items-end justify-between gap-6">
           <div>
